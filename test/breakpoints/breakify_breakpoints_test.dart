@@ -52,10 +52,7 @@ void main() {
     test('copies values while replacing specified ones', () {
       const original = BreakifyBreakpoints.defaults;
 
-      final updated = original.copyWith(
-        md: 800,
-        lg: 1100,
-      );
+      final updated = original.copyWith(md: 800, lg: 1100);
 
       expect(updated.sm, 640);
       expect(updated.md, 800);

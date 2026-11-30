@@ -43,34 +43,36 @@ enum _BreakifyLayoutKind { inRow, inColumn, twoRows, twoColumns, custom }
 /// debug mode.
 class BreakifyLayoutTemplate {
   /// All children in a single row.
-  static const BreakifyLayoutTemplate inRow =
-      BreakifyLayoutTemplate._(_BreakifyLayoutKind.inRow);
+  static const BreakifyLayoutTemplate inRow = BreakifyLayoutTemplate._(
+    _BreakifyLayoutKind.inRow,
+  );
 
   /// All children in a single column.
-  static const BreakifyLayoutTemplate inColumn =
-      BreakifyLayoutTemplate._(_BreakifyLayoutKind.inColumn);
+  static const BreakifyLayoutTemplate inColumn = BreakifyLayoutTemplate._(
+    _BreakifyLayoutKind.inColumn,
+  );
 
   /// Two horizontal groups, one below the other.
   ///
   /// The first `ceil(n / 2)` children go in the top row and
   /// the remaining children go in the bottom row.
-  static const BreakifyLayoutTemplate twoRows =
-      BreakifyLayoutTemplate._(_BreakifyLayoutKind.twoRows);
+  static const BreakifyLayoutTemplate twoRows = BreakifyLayoutTemplate._(
+    _BreakifyLayoutKind.twoRows,
+  );
 
   /// Two vertical groups, side by side.
   ///
   /// The first `ceil(n / 2)` children go in the left column and
   /// the remaining children go in the right column.
-  static const BreakifyLayoutTemplate twoColumns =
-      BreakifyLayoutTemplate._(_BreakifyLayoutKind.twoColumns);
+  static const BreakifyLayoutTemplate twoColumns = BreakifyLayoutTemplate._(
+    _BreakifyLayoutKind.twoColumns,
+  );
 
   final _BreakifyLayoutKind _kind;
   final List<int>? _left;
   final List<int>? _right;
 
-  const BreakifyLayoutTemplate._(this._kind)
-      : _left = null,
-        _right = null;
+  const BreakifyLayoutTemplate._(this._kind) : _left = null, _right = null;
 
   /// Two columns whose content is chosen with indices of the
   /// original `children` list.
@@ -80,11 +82,9 @@ class BreakifyLayoutTemplate {
   /// Every child must be listed exactly once and neither list may
   /// be empty.
   const BreakifyLayoutTemplate.custom({
-    required List<int> left,
-    required List<int> right,
-  })  : _kind = _BreakifyLayoutKind.custom,
-        _left = left,
-        _right = right;
+    required this._left,
+    required this._right,
+  }) : _kind = _BreakifyLayoutKind.custom;
 
   /// Axis along which the groups returned by [resolveGroups] are placed.
   ///
@@ -138,7 +138,7 @@ class BreakifyLayoutTemplate {
       );
     }
     final seen = <int>{};
-    for (final index in [..._left!, ..._right!]) {
+    for (final index in [..._left, ..._right]) {
       if (index < 0 || index >= childCount) {
         throw FlutterError(
           'BreakifyLayoutTemplate.custom: index $index is out of range '

@@ -3,36 +3,25 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Widget createApp({
-    required double width,
-    required Widget child,
-  }) {
+  Widget createApp({required double width, required Widget child}) {
     return MediaQuery(
       data: MediaQueryData(size: Size(width, 800)),
       child: Directionality(
         textDirection: TextDirection.ltr,
         child: BreakifyScope(
-          child: SizedBox(
-            width: width,
-            child: child,
-          ),
+          child: SizedBox(width: width, child: child),
         ),
       ),
     );
   }
 
   List<Widget> children() {
-    return const [
-      Text('One'),
-      Text('Two'),
-    ];
+    return const [Text('One'), Text('Two')];
   }
 
   group('BreakifyAdaptativeLayout', () {
     testWidgets('uses Column below breakpoint', (tester) async {
-      await tester.binding.setSurfaceSize(
-        const Size(700, 800),
-      );
+      await tester.binding.setSurfaceSize(const Size(700, 800));
 
       addTearDown(() {
         tester.binding.setSurfaceSize(null);
@@ -54,9 +43,7 @@ void main() {
     });
 
     testWidgets('uses Row at breakpoint and above', (tester) async {
-      await tester.binding.setSurfaceSize(
-        const Size(1100, 800),
-      );
+      await tester.binding.setSurfaceSize(const Size(1100, 800));
 
       addTearDown(() {
         tester.binding.setSurfaceSize(null);
@@ -78,9 +65,7 @@ void main() {
     });
 
     testWidgets('applies vertical spacing in Column mode', (tester) async {
-      await tester.binding.setSurfaceSize(
-        const Size(700, 800),
-      );
+      await tester.binding.setSurfaceSize(const Size(700, 800));
 
       addTearDown(() {
         tester.binding.setSurfaceSize(null);
@@ -106,9 +91,7 @@ void main() {
     });
 
     testWidgets('applies horizontal spacing in Row mode', (tester) async {
-      await tester.binding.setSurfaceSize(
-        const Size(1200, 800),
-      );
+      await tester.binding.setSurfaceSize(const Size(1200, 800));
 
       addTearDown(() {
         tester.binding.setSurfaceSize(null);
@@ -134,9 +117,7 @@ void main() {
     });
 
     testWidgets('uses Flexible when distributeEvenly is false', (tester) async {
-      await tester.binding.setSurfaceSize(
-        const Size(1200, 800),
-      );
+      await tester.binding.setSurfaceSize(const Size(1200, 800));
 
       addTearDown(() {
         tester.binding.setSurfaceSize(null);
@@ -159,9 +140,7 @@ void main() {
     });
 
     testWidgets('uses Expanded when distributeEvenly is true', (tester) async {
-      await tester.binding.setSurfaceSize(
-        const Size(1200, 800),
-      );
+      await tester.binding.setSurfaceSize(const Size(1200, 800));
 
       addTearDown(() {
         tester.binding.setSurfaceSize(null);
@@ -184,9 +163,7 @@ void main() {
     });
 
     testWidgets('passes alignments', (tester) async {
-      await tester.binding.setSurfaceSize(
-        const Size(1200, 800),
-      );
+      await tester.binding.setSurfaceSize(const Size(1200, 800));
 
       addTearDown(() {
         tester.binding.setSurfaceSize(null);
@@ -205,19 +182,11 @@ void main() {
         ),
       );
 
-      final row = tester.widget<Row>(
-        find.byType(Row),
-      );
+      final row = tester.widget<Row>(find.byType(Row));
 
-      expect(
-        row.mainAxisAlignment,
-        MainAxisAlignment.center,
-      );
+      expect(row.mainAxisAlignment, MainAxisAlignment.center);
 
-      expect(
-        row.crossAxisAlignment,
-        CrossAxisAlignment.end,
-      );
+      expect(row.crossAxisAlignment, CrossAxisAlignment.end);
     });
   });
 }

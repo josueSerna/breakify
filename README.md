@@ -25,7 +25,7 @@
   <a href="https://github.com/josueSerna/breakify/blob/main/LICENSE">
     <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT">
   </a>
-  <img src="https://img.shields.io/badge/flutter-%3E%3D3.27.0-02569B?logo=flutter" alt="Flutter SDK">
+  <img src="https://img.shields.io/badge/flutter-%3E%3D3.47.0-02569B?logo=flutter" alt="Flutter SDK">
 </p>
 
 <p align="center">
@@ -60,7 +60,7 @@
   - [BreakifyListView](#breakifylistview)
   - [BreakifyContainer](#breakifycontainer)
   - [BreakifySection (experimental)](#breakifysection-experimental)
-  - [BreakifyNavbar (experimental)](#breakifynavbar-experimental)
+  - [BreakifyNavbar](#breakifynavbar)
   - [BreakifyVisibility](#breakifyvisibility)
   - [BreakifyBuilder](#breakifybuilder)
   - [BreakifyDebugBanner](#breakifydebugbanner)
@@ -73,6 +73,25 @@
 ---
 
 ## Latest Important Updates
+
+### `BreakifyNavbar` now uses `material_ui`
+
+> **Breaking change.** Breakify now depends on `material_ui` and requires Dart
+> `3.13.0` or newer and Flutter `3.47.0` or newer.
+
+Apps using `BreakifyNavbar` should use Material widgets, themes, and
+localizations from the same package. Replace the legacy Material import:
+
+```dart
+// Before
+import 'package:flutter/material.dart';
+
+// After
+import 'package:material_ui/material_ui.dart';
+```
+
+Avoid mixing Material widgets from `package:flutter/material.dart` with
+`material_ui` in the same widget tree.
 
 ### `heightMode` replaces `equalHeight` in `BreakifyGrid` and `BreakifyResponsiveGrid`
 
@@ -200,7 +219,7 @@ The responsive logic stays centralized, making your widgets easier to read, main
 * Responsive list views (vertical and horizontal)
 * Main-and-secondary panel layouts
 * Experimental page sections (`BreakifySection`)
-* Experimental responsive navbar (`BreakifyNavbar`)
+* Responsive navbar (`BreakifyNavbar`)
 * Conditional visibility by breakpoint, globally or locally
 * Development breakpoint banner with configurable position
 
@@ -208,8 +227,8 @@ The responsive logic stays centralized, making your widgets easier to read, main
 
 ## Requirements
 
-* Dart SDK `>=3.0.0`
-* Flutter SDK `>=3.27.0`
+* Dart SDK `>=3.13.0`
+* Flutter SDK `>=3.47.0`
 
 ---
 
@@ -219,7 +238,7 @@ Add Breakify to your `pubspec.yaml`.
 
 ```yaml
 dependencies:
-  breakify: ^0.3.0
+  breakify: ^0.4.0
 ```
 
 Then import the package.
@@ -690,19 +709,34 @@ Requires a `BreakifyScope`.
 
 ---
 
-### BreakifyNavbar (experimental)
+### BreakifyNavbar
 
-> **Experimental in 0.3.0:** its API may change in future releases.
+> **Experimental:** `BreakifyNavbar` is available for testing. Its API and
+> behavior may change in a future release.
 
-A responsive navbar. From the `breakpoint` up (default `md`) the items are
-laid out horizontally; below it, a hamburger button opens a `dropdown` or a
-`drawer` menu.
+A navigation bar that can be positioned at the top, bottom, left, or right of
+the page. Top and bottom positions are horizontal; left and right positions
+are vertical. By default, navigation is at the bottom in `sm`, a compact
+left rail in `md`, and an extended left rail from `lg`. To retain the previous
+default behavior, set `position: BreakifyNavbarPosition.top`: from
+`breakpoint` up (default `md`) items are inline, and below it a
+hamburger button opens a `dropdown` or `drawer`. Bottom shows its items
+directly. Left/right use a top mobile menu at `sm`, a compact rail at `md`
+(labels under icons), and an extended rail at `lg` and above (labels beside
+icons). Compact rail items share the height of the tallest label. These use the
+breakpoint widths configured in `BreakifyScope`.
 
 ```dart
 BreakifyNavbar(
+  position: BreakifyNavbarPosition.top,
   logo: Image.asset('assets/logo.png', height: 32),
   items: [
-    BreakifyNavbarItem(label: 'Home', icon: Icons.home, onTap: () {}),
+    BreakifyNavbarItem(
+      label: 'Home',
+      icon: Icons.home,
+      selected: true,
+      onTap: () {},
+    ),
     BreakifyNavbarItem(label: 'Services', icon: Icons.work, onTap: () {}),
     BreakifyNavbarItem(label: 'Contact', onTap: () {}, enabled: false),
   ],
@@ -713,16 +747,97 @@ BreakifyNavbar(
 )
 ```
 
+- `position`: `BreakifyNavbarPosition.top`, `.bottom`, `.left`, or
+  `.right`. Use `.top` for a standard header, `.bottom` for mobile bottom
+  navigation, or `.left` / `.right` for a persistent vertical rail. The
+  `breakpoint` controls when the top position switches menus. Side positions
+  use `sm`, `md`, and `lg` instead; their mobile menu uses `menuType` and
+  `drawerSide` just like the top mobile menu.
+- To change position responsively, pass a `BreakifyValue`. Breakpoints inherit
+  the nearest previous value when omitted:
+
+```dart
+BreakifyNavbar(
+  position: const BreakifyValue<BreakifyNavbarPosition>(
+    sm: BreakifyNavbarPosition.bottom,
+    md: BreakifyNavbarPosition.left,
+    lg: BreakifyNavbarPosition.top,
+  ),
+  items: [
+    BreakifyNavbarItem(label: 'Home', icon: Icons.home, onTap: () {}),
+    BreakifyNavbarItem(label: 'Settings', icon: Icons.settings, onTap: () {}),
+  ],
+  body: ListView(children: const [Text('Page content')]),
+)
+```
+
+- The example app's Navbar screen includes selectable examples for each fixed
+  position and the default responsive `bottom` → `left` configuration.
+- `logo` is not displayed in `bottom`, including any back button inside it.
 - `menuType`: `dropdown` (expands below the navbar) or `drawer` (side panel
   over the content; closes by tapping outside, with the close icon, or by
   selecting an item).
+- Pressing Android back closes an open mobile menu; when it is closed, normal
+  route navigation continues.
 - `scrollBehavior`: `fixed` (always visible, default), `static` (scrolls away
   with the content) or `hideOnScroll` (hides when scrolling down, returns when
-  scrolling up; `scrollThreshold` sets the sensitivity).
+  scrolling up; horizontal bars slide vertically and side bars slide
+  horizontally; `scrollThreshold` sets the sensitivity).
+- Set `selected: true` on the item for the current page; it is highlighted on
+  horizontal and vertical bars and in the top mobile menu, without changing
+  `enabled` or `onTap`.
+- Bottom and side navigation highlight the selected icon and label together.
+  In the Material bottom bar the selection is one rounded background behind
+  both; Material's separate indicator pill and hover/focus/press overlays on
+  the icon are disabled.
+- `selection` chooses how the selected destination looks, in every position
+  and in the mobile dropdown and drawer. It takes a `BreakifyNavbarSelection`:
+  - `BreakifyNavbarSelection.filled(...)` (default): a rounded background
+    that contains the icon and the label. `color` sets it (default: the
+    `foregroundColor` at 12% opacity) and `borderRadius` rounds it.
+  - `BreakifyNavbarSelection.underline(...)`: a line along the bottom edge of
+    the selected destination, under its label. `color` sets it (default:
+    `foregroundColor`) and `thickness` its width (default 2).
+  - `BreakifyNavbarSelection.none(...)`: no shape; only the colors change.
+  - All of them accept `foregroundColor` to recolor the selected icon and
+    label. Unset colors use the navbar `foregroundColor`; disabled items keep
+    their dimmed color. In the `filled` style the top inline items and the
+    mobile menu keep their existing shapes.
+
+  ```dart
+  BreakifyNavbar(
+    selection: const BreakifyNavbarSelection.underline(
+      color: Colors.indigo,
+      thickness: 3,
+    ),
+    // ...
+  )
+  ```
+- Alternatively, provide an app-controlled `selectedIndex` and update it in
+  `onDestinationSelected`. A non-null index overrides item `selected` flags,
+  must be within `items`, and does not update automatically. On an enabled
+  tap, the item's `onTap` runs first, followed by `onDestinationSelected`.
+  An optional `selectedIcon` on each item replaces its icon when selected.
+- Bottom uses Material `NavigationBar` when there are at least two items and
+  exactly one selection. Otherwise it retains the existing button layout so
+  empty, single-item and unselected navigation remain supported.
+- The bottom bar treats `height` as a minimum and grows for longer labels;
+  each icon and label pair is centered vertically in the bar, and labels are
+  center-aligned so wrapped text (such as "Customer Support") stays centered
+  below the icon as the screen narrows. Items with the same number of label
+  lines therefore line up, while single-line items sit centered rather than
+  top-aligned next to two-line items. Without a selection the button layout
+  keeps icons and labels aligned at the top.
+- Desktop items scroll horizontally when they exceed the available width.
+- Bottom items also scroll horizontally; left/right items scroll vertically.
+- Dropdown items scroll vertically when they exceed the available height; the
+  drawer also scrolls vertically. There is no fixed item limit. For usability,
+  keep the primary navigation to around 5–6 destinations when possible.
 - Also configurable: `logo`, `menuIcon`, `closeIcon`, `backgroundColor`,
   `foregroundColor`, `menuBackgroundColor`, `height`, `padding`,
   `itemSpacing`, `drawerWidth`, `drawerOverlayColor`, `animationDuration`
-  and `elevation`.
+  and `elevation`. `drawerWidth` controls the drawer and expanded side-rail
+  width; compact side rails use 160 logical pixels.
 - `logoMaxHeight` (default 80): the logo is no longer squeezed into the bar
   `height`; it can grow up to this value, centered, and paints beyond the bar
   edges (not clipped) if it is taller than `height`.
@@ -732,15 +847,13 @@ Known limitations:
 - Requires a `BreakifyScope` and a Material ancestor.
 - It wraps the page content in `body`. It listens to the scroll
   notifications of `body` and never uses a `ScrollController`.
-- With `fixed` and `hideOnScroll` the body is placed below the navbar. With
-  `static` the navbar overlays the body, which must apply the top padding
-  (`MediaQuery.paddingOf(context).top`) if it uses a custom `padding`,
-  `SingleChildScrollView` or `CustomScrollView`.
+- With `fixed` and `hideOnScroll`, space is reserved at the navbar's edge.
+  With `static`, the navbar overlays the body and provides `MediaQuery`
+  padding on that edge. Ensure the body applies it; in particular, a vertical
+  `ListView` does not automatically apply left or right padding. Custom
+  padding and custom scroll views must account for the occupied edge.
 - `static` and `hideOnScroll` need a vertical scrollable as the top-level
   scrollable of `body`.
-- Desktop items do not scroll: too many items overflow.
-- The Android back button does not close the mobile menu.
-
 ---
 
 ### BreakifyVisibility

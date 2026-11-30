@@ -1,6 +1,6 @@
 name: breakify
 description: Responsive widgets and utilities for Flutter applications.
-version: 0.3.0
+version: 0.4.0
 
 repository: https://github.com/josueSerna/breakify
 homepage: https://github.com/josueSerna/breakify
@@ -14,12 +14,13 @@ topics:
   - adaptive-layout
 
 environment:
-  sdk: ">=3.0.0 <4.0.0"
-  flutter: ">=3.27.0"
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
 
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.11.1
 
 dev_dependencies:
   flutter_test:

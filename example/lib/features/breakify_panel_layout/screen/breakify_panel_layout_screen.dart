@@ -1,7 +1,7 @@
 import 'package:breakify/breakify.dart';
 import 'package:example/features/breakify_panel_layout/screen/panel_layout_options_screen.dart';
 import 'package:example/presentation/widgets/example_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BreakifyPanelLayoutScreen extends StatelessWidget {
   const BreakifyPanelLayoutScreen({super.key});
@@ -60,7 +60,8 @@ class BreakifyPanelLayoutScreen extends StatelessWidget {
             const SizedBox(height: 40),
             const ExampleCard(
               title: 'reverse & secondaryDirection',
-              description: 'Swaps the main and secondary areas and arranges '
+              description:
+                  'Swaps the main and secondary areas and arranges '
                   'the secondary panels in a Row or a Column.',
               icon: Icons.swap_horiz,
               page: PanelLayoutOptionsScreen(),
@@ -93,10 +94,7 @@ class _DemoPanel extends StatelessWidget {
         color: color,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Text(
-        title,
-        style: Theme.of(context).textTheme.titleLarge,
-      ),
+      child: Text(title, style: Theme.of(context).textTheme.titleLarge),
     );
   }
 }

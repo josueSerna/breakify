@@ -3,22 +3,13 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Widget createApp({
-    required double width,
-    required Widget child,
-  }) {
+  Widget createApp({required double width, required Widget child}) {
     return MediaQuery(
-      data: MediaQueryData(
-        size: Size(width, 800),
-      ),
+      data: MediaQueryData(size: Size(width, 800)),
       child: Directionality(
         textDirection: TextDirection.ltr,
         child: BreakifyScope(
-          child: SizedBox(
-            width: width,
-            height: 800,
-            child: child,
-          ),
+          child: SizedBox(width: width, height: 800, child: child),
         ),
       ),
     );
@@ -26,9 +17,7 @@ void main() {
 
   group('BreakifyDebugBanner', () {
     testWidgets('shows banner by default', (tester) async {
-      await tester.binding.setSurfaceSize(
-        const Size(1024, 800),
-      );
+      await tester.binding.setSurfaceSize(const Size(1024, 800));
 
       addTearDown(() {
         tester.binding.setSurfaceSize(null);
@@ -37,9 +26,7 @@ void main() {
       await tester.pumpWidget(
         createApp(
           width: 1024,
-          child: const BreakifyDebugBanner(
-            child: Text('Content'),
-          ),
+          child: const BreakifyDebugBanner(child: Text('Content')),
         ),
       );
 
@@ -48,9 +35,7 @@ void main() {
     });
 
     testWidgets('does not show banner when disabled', (tester) async {
-      await tester.binding.setSurfaceSize(
-        const Size(1024, 800),
-      );
+      await tester.binding.setSurfaceSize(const Size(1024, 800));
 
       addTearDown(() {
         tester.binding.setSurfaceSize(null);
@@ -71,9 +56,7 @@ void main() {
     });
 
     testWidgets('shows correct breakpoint for small width', (tester) async {
-      await tester.binding.setSurfaceSize(
-        const Size(500, 800),
-      );
+      await tester.binding.setSurfaceSize(const Size(500, 800));
 
       addTearDown(() {
         tester.binding.setSurfaceSize(null);
@@ -82,9 +65,7 @@ void main() {
       await tester.pumpWidget(
         createApp(
           width: 500,
-          child: const BreakifyDebugBanner(
-            child: Text('Content'),
-          ),
+          child: const BreakifyDebugBanner(child: Text('Content')),
         ),
       );
 
@@ -92,9 +73,7 @@ void main() {
     });
 
     testWidgets('shows correct breakpoint for xl', (tester) async {
-      await tester.binding.setSurfaceSize(
-        const Size(1400, 800),
-      );
+      await tester.binding.setSurfaceSize(const Size(1400, 800));
 
       addTearDown(() {
         tester.binding.setSurfaceSize(null);
@@ -103,20 +82,17 @@ void main() {
       await tester.pumpWidget(
         createApp(
           width: 1400,
-          child: const BreakifyDebugBanner(
-            child: Text('Content'),
-          ),
+          child: const BreakifyDebugBanner(child: Text('Content')),
         ),
       );
 
       expect(find.text('xl · 1400px'), findsOneWidget);
     });
 
-    testWidgets('uses the local width inside a constrained container',
-        (tester) async {
-      await tester.binding.setSurfaceSize(
-        const Size(1400, 800),
-      );
+    testWidgets('uses the local width inside a constrained container', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(1400, 800));
 
       addTearDown(() {
         tester.binding.setSurfaceSize(null);
@@ -130,9 +106,7 @@ void main() {
             child: SizedBox(
               width: 900,
               height: 800,
-              child: BreakifyDebugBanner(
-                child: Text('Content'),
-              ),
+              child: BreakifyDebugBanner(child: Text('Content')),
             ),
           ),
         ),
@@ -143,9 +117,7 @@ void main() {
     });
 
     testWidgets('supports topLeft corner', (tester) async {
-      await tester.binding.setSurfaceSize(
-        const Size(1024, 800),
-      );
+      await tester.binding.setSurfaceSize(const Size(1024, 800));
 
       addTearDown(() {
         tester.binding.setSurfaceSize(null);
@@ -161,9 +133,7 @@ void main() {
         ),
       );
 
-      final positioned = tester.widget<Positioned>(
-        find.byType(Positioned),
-      );
+      final positioned = tester.widget<Positioned>(find.byType(Positioned));
 
       expect(positioned.top, 0);
       expect(positioned.left, 0);
@@ -172,9 +142,7 @@ void main() {
     });
 
     testWidgets('supports bottomRight corner', (tester) async {
-      await tester.binding.setSurfaceSize(
-        const Size(1024, 800),
-      );
+      await tester.binding.setSurfaceSize(const Size(1024, 800));
 
       addTearDown(() {
         tester.binding.setSurfaceSize(null);
@@ -190,9 +158,7 @@ void main() {
         ),
       );
 
-      final positioned = tester.widget<Positioned>(
-        find.byType(Positioned),
-      );
+      final positioned = tester.widget<Positioned>(find.byType(Positioned));
 
       expect(positioned.bottom, 0);
       expect(positioned.right, 0);

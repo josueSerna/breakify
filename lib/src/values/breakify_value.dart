@@ -50,13 +50,7 @@ class BreakifyValue<T> implements BreakifyResolvable<T> {
   ///
   /// Only [sm] is required. Higher breakpoints inherit the
   /// nearest previous value when omitted.
-  const BreakifyValue({
-    required this.sm,
-    this.md,
-    this.lg,
-    this.xl,
-    this.xxl,
-  });
+  const BreakifyValue({required this.sm, this.md, this.lg, this.xl, this.xxl});
 
   /// Resolves the value for the current breakpoint.
   ///

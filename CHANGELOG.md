@@ -1,3 +1,51 @@
+# 0.4.0
+
+## Breaking changes
+
+- `BreakifyNavbar` now defaults to bottom navigation at `sm` and a left rail
+  from `md`. Set `position: BreakifyNavbarPosition.top` to retain the former
+  default.
+- Migrated `BreakifyNavbar` to the `material_ui` package. Apps using the
+  navbar should use Material widgets, themes, and localizations from
+  `package:material_ui/material_ui.dart` rather than mixing them with
+  `package:flutter/material.dart`.
+- Raised the minimum supported versions to Dart `3.13.0` and Flutter `3.47.0`.
+
+## Added
+
+- `BreakifyNavbar` remains experimental; its API and behavior may change.
+- Added `BreakifyNavbarItem.selected` to highlight the current destination
+  across desktop and mobile menus.
+- Bottom and side navigation highlight the selected icon and label together.
+  In the Material bottom bar the selection is a single rounded background
+  that contains the icon and the label; Material's separate pill behind the
+  icon, and its hover, focus and press overlays on it, are disabled.
+- Added `BreakifyNavbarSelection` and `BreakifyNavbar.selection` to choose how
+  the selected destination is shown, in every position and in the mobile
+  dropdown and drawer: `filled` (default, a rounded background around icon and
+  label), `underline` (a line under the destination) or `none` (only colors
+  change). `color` sets the background or line, `foregroundColor` sets the
+  selected icon and label color, and `thickness` and `borderRadius` tune the
+  line and background. Unset colors use the navbar `foregroundColor`.
+- In the Material bottom bar each icon and label pair is centered vertically
+  in the bar, and labels are center-aligned so wrapped lines stay centered
+  below the icon when the screen narrows.
+- Added app-controlled `selectedIndex` and `onDestinationSelected`, plus an
+  optional `BreakifyNavbarItem.selectedIcon`. Bottom navigation uses Material
+  `NavigationBar` when its destination and selection requirements are met.
+- Desktop navigation items scroll horizontally when they do not fit.
+- Added `BreakifyNavbarPosition` (`top`, `left`, `right`, `bottom`) and
+  responsive `BreakifyNavbar.position` values via `BreakifyValue`. Bottom
+  items scroll horizontally; side positions use a mobile menu at `sm`,
+  compact rail at `md`, and extended rail at `lg` and above.
+- Bottom navigation displays icons above labels and does not display `logo`.
+- Mobile dropdown items scroll vertically when they exceed the available
+  height; the navbar does not impose a fixed item limit.
+- Fixed a `RenderFlex` overflow when the window is smaller than the space the
+  navbar reserves (for example, a 1×1 window while resizing or starting).
+- The Android system back action closes an open mobile menu before navigating
+  away from the current route.
+
 # 0.3.0
 
 Breakify 0.3.0 contains breaking changes in the grid widgets and introduces

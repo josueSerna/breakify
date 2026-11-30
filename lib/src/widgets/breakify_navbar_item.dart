@@ -5,7 +5,6 @@ import 'package:flutter/widgets.dart';
 /// The same item is rendered as a horizontal button on desktop and as a
 /// list entry in the mobile menu.
 ///
-/// **Experimental:** may change in future versions.
 @immutable
 class BreakifyNavbarItem {
   /// Text of the option.
@@ -13,6 +12,11 @@ class BreakifyNavbarItem {
 
   /// Optional icon shown before the [label].
   final IconData? icon;
+
+  /// Optional icon displayed when this destination is selected.
+  ///
+  /// Falls back to [icon] when omitted.
+  final IconData? selectedIcon;
 
   /// Called when the option is selected.
   ///
@@ -24,10 +28,17 @@ class BreakifyNavbarItem {
   /// A disabled option is rendered with a dimmed style and ignores taps.
   final bool enabled;
 
+  /// Whether this option represents the currently selected destination.
+  ///
+  /// Selected options are highlighted in the desktop bar and mobile menu.
+  final bool selected;
+
   const BreakifyNavbarItem({
     required this.label,
     required this.onTap,
     this.icon,
+    this.selectedIcon,
     this.enabled = true,
+    this.selected = false,
   });
 }

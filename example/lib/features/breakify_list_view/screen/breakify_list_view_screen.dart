@@ -3,7 +3,7 @@ import 'package:example/features/breakify_list_view/screen/horizontal_list_view_
 import 'package:example/features/breakify_list_view/screen/list_view_spacing_screen.dart';
 import 'package:example/features/breakify_list_view/screen/separator_list_view_screen.dart';
 import 'package:example/presentation/widgets/example_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BreakifyListViewScreen extends StatelessWidget {
   const BreakifyListViewScreen({super.key});
@@ -50,7 +50,8 @@ class BreakifyListViewScreen extends StatelessWidget {
             ),
             ExampleCard(
               title: 'Horizontal ListView',
-              description: 'Creates a horizontally scrolling list while '
+              description:
+                  'Creates a horizontally scrolling list while '
                   'maintaining responsive spacing between items.',
               icon: Icons.view_carousel,
               page: HorizontalListViewScreen(),

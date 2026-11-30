@@ -91,8 +91,9 @@ class BreakifySection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final breakpoints = context.breakifyBreakpoints;
-    final viewportHeight =
-        fullViewport ? MediaQuery.sizeOf(context).height : 0.0;
+    final viewportHeight = fullViewport
+        ? MediaQuery.sizeOf(context).height
+        : 0.0;
 
     return BreakifyBuilder(
       breakpoints: breakpoints,

@@ -1,6 +1,6 @@
 import 'package:breakify/breakify.dart';
 import 'package:example/features/breakify_grid/widgets/grid_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BasicResponsiveGridScreen extends StatelessWidget {
   const BasicResponsiveGridScreen({super.key});
@@ -38,10 +38,7 @@ class BasicResponsiveGridScreen extends StatelessWidget {
             padding: const EdgeInsets.all(4),
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            children: List.generate(
-              8,
-              (index) => GridCard(index: index),
-            ),
+            children: List.generate(8, (index) => GridCard(index: index)),
           ),
           const SizedBox(height: 32),
           const Text(
@@ -61,10 +58,7 @@ class BasicResponsiveGridScreen extends StatelessWidget {
             childAspectRatio: 1.4,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            children: List.generate(
-              6,
-              (index) => GridCard(index: index),
-            ),
+            children: List.generate(6, (index) => GridCard(index: index)),
           ),
           const SizedBox(height: 32),
           const Text(
@@ -84,9 +78,7 @@ class BasicResponsiveGridScreen extends StatelessWidget {
               spacing: 16,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              children: const [
-                GridCard(index: 0),
-              ],
+              children: const [GridCard(index: 0)],
             ),
           ),
         ],

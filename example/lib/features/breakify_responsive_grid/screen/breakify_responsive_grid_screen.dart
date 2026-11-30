@@ -1,7 +1,7 @@
 import 'package:example/features/breakify_responsive_grid/screen/basic_responsive_grid_screen.dart';
 import 'package:example/features/breakify_responsive_grid/screen/equal_height_responsive_grid_screen.dart';
 import 'package:example/presentation/widgets/example_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BreakifyResponsiveGridScreen extends StatelessWidget {
   const BreakifyResponsiveGridScreen({super.key});

@@ -24,6 +24,7 @@ export 'src/widgets/breakify_grid.dart';
 export 'src/widgets/breakify_list_view.dart';
 export 'src/widgets/breakify_navbar.dart';
 export 'src/widgets/breakify_navbar_item.dart';
+export 'src/widgets/breakify_navbar_selection.dart';
 export 'src/widgets/breakify_panel_layout.dart';
 export 'src/widgets/breakify_responsive_grid.dart';
 export 'src/widgets/breakify_section.dart';

@@ -1,5 +1,5 @@
 import 'package:breakify/breakify.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class Explanation extends StatelessWidget {
   const Explanation({super.key});

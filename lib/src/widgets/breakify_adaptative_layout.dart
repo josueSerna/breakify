@@ -157,8 +157,11 @@ class BreakifyAdaptativeLayout extends StatelessWidget {
       builder: (context, currentBreakpoint, constraints) {
         final width = constraints.maxWidth;
         final isHorizontal = currentBreakpoint.index >= breakpoint.index;
-        final gap =
-            spacing.resolve(currentBreakpoint, width, effectiveBreakpoints);
+        final gap = spacing.resolve(
+          currentBreakpoint,
+          width,
+          effectiveBreakpoints,
+        );
 
         final template = order == null
             ? null
@@ -175,11 +178,7 @@ class BreakifyAdaptativeLayout extends StatelessWidget {
     );
   }
 
-  Widget _buildRow(
-    List<Widget> items,
-    double gap,
-    BoxConstraints constraints,
-  ) {
+  Widget _buildRow(List<Widget> items, double gap, BoxConstraints constraints) {
     final wrappedChildren = items.map(_wrapFlexible).toList();
 
     Widget row = Row(
@@ -199,8 +198,9 @@ class BreakifyAdaptativeLayout extends StatelessWidget {
   Widget _buildColumn(List<Widget> items, double gap) {
     return Column(
       mainAxisAlignment: mainAxisAlignment,
-      crossAxisAlignment:
-          stretchChildren ? CrossAxisAlignment.stretch : crossAxisAlignment,
+      crossAxisAlignment: stretchChildren
+          ? CrossAxisAlignment.stretch
+          : crossAxisAlignment,
       children: breakifyGapChildren(items, gap, Axis.vertical),
     );
   }
@@ -249,8 +249,9 @@ class BreakifyAdaptativeLayout extends StatelessWidget {
 
     return Column(
       mainAxisAlignment: mainAxisAlignment,
-      crossAxisAlignment:
-          stretchChildren ? CrossAxisAlignment.stretch : crossAxisAlignment,
+      crossAxisAlignment: stretchChildren
+          ? CrossAxisAlignment.stretch
+          : crossAxisAlignment,
       children: breakifyGapChildren(groupWidgets, gap, Axis.vertical),
     );
   }

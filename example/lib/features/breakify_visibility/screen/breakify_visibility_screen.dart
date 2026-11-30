@@ -1,6 +1,6 @@
 import 'package:breakify/breakify.dart';
 import 'package:example/features/breakify_visibility/widgets/visibility_message.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BreakifyVisibilityScreen extends StatelessWidget {
   const BreakifyVisibilityScreen({super.key});

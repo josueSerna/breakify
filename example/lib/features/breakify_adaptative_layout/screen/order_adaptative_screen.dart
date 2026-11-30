@@ -1,5 +1,5 @@
 import 'package:breakify/breakify.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class OrderAdaptativeScreen extends StatelessWidget {
   const OrderAdaptativeScreen({super.key});
@@ -45,9 +45,7 @@ class OrderAdaptativeScreen extends StatelessWidget {
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Below LG: inColumn. From LG: left [0, 1], right [2].',
-            ),
+            const Text('Below LG: inColumn. From LG: left [0, 1], right [2].'),
             const SizedBox(height: 16),
             BreakifyAdaptativeLayout(
               breakpoint: BreakifyBreakpoint.lg,

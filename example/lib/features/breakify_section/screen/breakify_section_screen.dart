@@ -1,5 +1,5 @@
 import 'package:breakify/breakify.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BreakifySectionScreen extends StatelessWidget {
   const BreakifySectionScreen({super.key});
@@ -25,7 +25,8 @@ class BreakifySectionScreen extends StatelessWidget {
               padding: const BreakifyValue(sm: EdgeInsets.all(24)),
               child: const _Label(
                 title: 'Background and alignment',
-                body: 'Experimental. The background spans the full width and '
+                body:
+                    'Experimental. The background spans the full width and '
                     'the content is aligned to the left.',
               ),
             ),
@@ -34,7 +35,8 @@ class BreakifySectionScreen extends StatelessWidget {
               padding: _padding,
               child: _Label(
                 title: 'Responsive padding',
-                body: 'Padding changes with the breakpoint '
+                body:
+                    'Padding changes with the breakpoint '
                     '(current: ${context.breakpoint.name}).',
               ),
             ),
@@ -44,7 +46,8 @@ class BreakifySectionScreen extends StatelessWidget {
               alignment: Alignment.bottomCenter,
               child: const _Label(
                 title: 'Responsive minHeight',
-                body: 'The minimum height is 160, 240 or 320 depending on '
+                body:
+                    'The minimum height is 160, 240 or 320 depending on '
                     'the breakpoint, aligned to the bottom.',
               ),
             ),
@@ -73,7 +76,8 @@ class BreakifySectionScreen extends StatelessWidget {
                 children: [
                   const _Label(
                     title: 'Content taller than the viewport',
-                    body: 'The section grows with its content without '
+                    body:
+                        'The section grows with its content without '
                         'overflow.',
                   ),
                   for (var i = 1; i <= 12; i++)

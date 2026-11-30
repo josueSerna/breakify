@@ -1,6 +1,6 @@
 import 'package:breakify/breakify.dart';
 import 'package:example/features/breakify_grid/widgets/equal_height_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class EqualHeightResponsiveGridScreen extends StatelessWidget {
   const EqualHeightResponsiveGridScreen({super.key});

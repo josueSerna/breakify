@@ -2,7 +2,7 @@ import 'package:example/features/breakify_adaptative_layout/screen/basic_adaptat
 import 'package:example/features/breakify_adaptative_layout/screen/distribute_adaptative_screen.dart';
 import 'package:example/features/breakify_adaptative_layout/screen/order_adaptative_screen.dart';
 import 'package:example/presentation/widgets/example_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BreakifyAdaptativLayoutScreen extends StatelessWidget {
   const BreakifyAdaptativLayoutScreen({super.key});

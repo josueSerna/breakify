@@ -108,8 +108,8 @@ class BreakifyVisibility extends StatelessWidget {
     this.replacement,
     this.breakpoints,
     this.mode = BreakifyVisibilityMode.global,
-  })  : minBreakpoint = null,
-        maxBreakpoint = null;
+  }) : minBreakpoint = null,
+       maxBreakpoint = null;
 
   @override
   Widget build(BuildContext context) {
@@ -117,21 +117,16 @@ class BreakifyVisibility extends StatelessWidget {
     final globalWidth = context.breakifyWidth;
 
     if (mode == BreakifyVisibilityMode.global) {
-      return _buildForWidth(
-        globalWidth,
-        effectiveBreakpoints,
-      );
+      return _buildForWidth(globalWidth, effectiveBreakpoints);
     }
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final localWidth =
-            constraints.maxWidth.isFinite ? constraints.maxWidth : globalWidth;
+        final localWidth = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : globalWidth;
 
-        return _buildForWidth(
-          localWidth,
-          effectiveBreakpoints,
-        );
+        return _buildForWidth(localWidth, effectiveBreakpoints);
       },
     );
   }

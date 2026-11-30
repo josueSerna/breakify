@@ -48,8 +48,10 @@ class BreakifyBreakpoints {
     this.lg = 1024,
     this.xl = 1280,
     this.xxl = 1536,
-  }) : assert(sm < md && md < lg && lg < xl && xl < xxl,
-            'Los breakpoints deben estar en orden ascendente: sm < md < lg < xl < xxl');
+  }) : assert(
+         sm < md && md < lg && lg < xl && xl < xxl,
+         'Los breakpoints deben estar en orden ascendente: sm < md < lg < xl < xxl',
+       );
 
   /// The default breakpoint configuration used by Breakify.
   static const BreakifyBreakpoints defaults = BreakifyBreakpoints();

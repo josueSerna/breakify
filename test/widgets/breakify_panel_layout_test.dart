@@ -3,10 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Widget createApp({
-    required double width,
-    required Widget child,
-  }) {
+  Widget createApp({required double width, required Widget child}) {
     return MediaQuery(
       data: MediaQueryData(size: Size(width, 800)),
       child: Directionality(
@@ -14,24 +11,19 @@ void main() {
         child: BreakifyScope(
           child: Align(
             alignment: Alignment.topLeft,
-            child: SizedBox(
-              width: width,
-              child: child,
-            ),
+            child: SizedBox(width: width, child: child),
           ),
         ),
       ),
     );
   }
 
-  const secondaryPanels = [
-    Text('Secondary 1'),
-    Text('Secondary 2'),
-  ];
+  const secondaryPanels = [Text('Secondary 1'), Text('Secondary 2')];
 
   group('BreakifyPanelLayout', () {
-    testWidgets('stacks the main and secondary panels below breakpoint',
-        (tester) async {
+    testWidgets('stacks the main and secondary panels below breakpoint', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         createApp(
           width: 700,
@@ -50,8 +42,9 @@ void main() {
       expect(find.text('Secondary 1'), findsOneWidget);
     });
 
-    testWidgets('uses a row with a secondary column at breakpoint',
-        (tester) async {
+    testWidgets('uses a row with a secondary column at breakpoint', (
+      tester,
+    ) async {
       await tester.binding.setSurfaceSize(const Size(1100, 800));
       addTearDown(() {
         tester.binding.setSurfaceSize(null);
@@ -119,8 +112,9 @@ void main() {
       );
     });
 
-    testWidgets('keeps a column when there are no secondary panels',
-        (tester) async {
+    testWidgets('keeps a column when there are no secondary panels', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         createApp(
           width: 1100,

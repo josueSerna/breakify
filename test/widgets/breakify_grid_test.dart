@@ -1,19 +1,14 @@
 import 'package:breakify/breakify.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Widget createApp({
-    required double width,
-    required Widget child,
-  }) {
+  Widget createApp({required double width, required Widget child}) {
     return MediaQuery(
       data: MediaQueryData(size: Size(width, 800)),
       child: Directionality(
         textDirection: TextDirection.ltr,
-        child: BreakifyScope(
-          child: child,
-        ),
+        child: BreakifyScope(child: child),
       ),
     );
   }
@@ -21,10 +16,7 @@ void main() {
   List<Widget> createChildren(int count) {
     return List.generate(
       count,
-      (index) => Container(
-        key: ValueKey(index),
-        child: Text('Item $index'),
-      ),
+      (index) => Container(key: ValueKey(index), child: Text('Item $index')),
     );
   }
 
@@ -42,9 +34,7 @@ void main() {
 
       expect(find.byType(GridView), findsOneWidget);
 
-      final grid = tester.widget<GridView>(
-        find.byType(GridView),
-      );
+      final grid = tester.widget<GridView>(find.byType(GridView));
 
       expect(grid.semanticChildCount, 6);
     });
@@ -60,10 +50,7 @@ void main() {
         createApp(
           width: 1200,
           child: BreakifyGrid(
-            columns: const BreakifyValue(
-              sm: 2,
-              lg: 4,
-            ),
+            columns: const BreakifyValue(sm: 2, lg: 4),
             children: createChildren(4),
           ),
         ),
@@ -71,9 +58,7 @@ void main() {
 
       await tester.pump();
 
-      final grid = tester.widget<GridView>(
-        find.byType(GridView),
-      );
+      final grid = tester.widget<GridView>(find.byType(GridView));
 
       final delegate =
           grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
@@ -92,9 +77,9 @@ void main() {
         ),
       );
 
-      final delegate = (tester
-          .widget<GridView>(find.byType(GridView))
-          .gridDelegate as SliverGridDelegateWithFixedCrossAxisCount);
+      final delegate =
+          (tester.widget<GridView>(find.byType(GridView)).gridDelegate
+              as SliverGridDelegateWithFixedCrossAxisCount);
 
       expect(delegate.crossAxisSpacing, 20);
       expect(delegate.mainAxisSpacing, 20);
@@ -113,9 +98,9 @@ void main() {
         ),
       );
 
-      final delegate = (tester
-          .widget<GridView>(find.byType(GridView))
-          .gridDelegate as SliverGridDelegateWithFixedCrossAxisCount);
+      final delegate =
+          (tester.widget<GridView>(find.byType(GridView)).gridDelegate
+              as SliverGridDelegateWithFixedCrossAxisCount);
 
       expect(delegate.crossAxisSpacing, 40);
       expect(delegate.mainAxisSpacing, 10);
@@ -134,9 +119,9 @@ void main() {
         ),
       );
 
-      final delegate = (tester
-          .widget<GridView>(find.byType(GridView))
-          .gridDelegate as SliverGridDelegateWithFixedCrossAxisCount);
+      final delegate =
+          (tester.widget<GridView>(find.byType(GridView)).gridDelegate
+              as SliverGridDelegateWithFixedCrossAxisCount);
 
       expect(delegate.crossAxisSpacing, 10);
       expect(delegate.mainAxisSpacing, 32);
@@ -154,9 +139,9 @@ void main() {
         ),
       );
 
-      final delegate = (tester
-          .widget<GridView>(find.byType(GridView))
-          .gridDelegate as SliverGridDelegateWithFixedCrossAxisCount);
+      final delegate =
+          (tester.widget<GridView>(find.byType(GridView)).gridDelegate
+              as SliverGridDelegateWithFixedCrossAxisCount);
 
       expect(delegate.childAspectRatio, 1.5);
     });
@@ -173,9 +158,7 @@ void main() {
         ),
       );
 
-      final grid = tester.widget<GridView>(
-        find.byType(GridView),
-      );
+      final grid = tester.widget<GridView>(find.byType(GridView));
 
       expect(grid.shrinkWrap, isTrue);
     });
@@ -192,9 +175,7 @@ void main() {
         ),
       );
 
-      final grid = tester.widget<GridView>(
-        find.byType(GridView),
-      );
+      final grid = tester.widget<GridView>(find.byType(GridView));
 
       expect(grid.scrollDirection, Axis.horizontal);
     });
@@ -211,9 +192,7 @@ void main() {
         ),
       );
 
-      final grid = tester.widget<GridView>(
-        find.byType(GridView),
-      );
+      final grid = tester.widget<GridView>(find.byType(GridView));
 
       expect(grid.padding, const EdgeInsets.all(24));
     });
@@ -251,10 +230,7 @@ void main() {
       createApp(
         width: 1200,
         child: BreakifyGrid(
-          columns: const BreakifyValue(
-            sm: 2,
-            lg: 4,
-          ),
+          columns: const BreakifyValue(sm: 2, lg: 4),
           heightMode: BreakifyHeightMode.equalInRow,
           children: createChildren(8),
         ),

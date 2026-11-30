@@ -1,19 +1,14 @@
 import 'package:breakify/breakify.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Widget createApp({
-    required double width,
-    required Widget child,
-  }) {
+  Widget createApp({required double width, required Widget child}) {
     return MediaQuery(
       data: MediaQueryData(size: Size(width, 800)),
       child: Directionality(
         textDirection: TextDirection.ltr,
-        child: BreakifyScope(
-          child: child,
-        ),
+        child: BreakifyScope(child: child),
       ),
     );
   }
@@ -49,9 +44,7 @@ void main() {
         ),
       );
 
-      final list = tester.widget<ListView>(
-        find.byType(ListView),
-      );
+      final list = tester.widget<ListView>(find.byType(ListView));
 
       expect(list.padding, padding);
     });
@@ -68,9 +61,7 @@ void main() {
         ),
       );
 
-      final list = tester.widget<ListView>(
-        find.byType(ListView),
-      );
+      final list = tester.widget<ListView>(find.byType(ListView));
 
       expect(list.shrinkWrap, isTrue);
     });
@@ -87,9 +78,7 @@ void main() {
         ),
       );
 
-      final list = tester.widget<ListView>(
-        find.byType(ListView),
-      );
+      final list = tester.widget<ListView>(find.byType(ListView));
 
       expect(list.scrollDirection, Axis.horizontal);
     });
@@ -123,9 +112,7 @@ void main() {
 
       expect(find.byType(SizedBox), findsNWidgets(2));
 
-      final sizedBox = tester.widget<SizedBox>(
-        find.byType(SizedBox).first,
-      );
+      final sizedBox = tester.widget<SizedBox>(find.byType(SizedBox).first);
 
       expect(sizedBox.height, 20);
     });
@@ -142,9 +129,7 @@ void main() {
         ),
       );
 
-      final list = tester.widget<ListView>(
-        find.byType(ListView),
-      );
+      final list = tester.widget<ListView>(find.byType(ListView));
 
       expect(list.reverse, isTrue);
     });
@@ -163,9 +148,7 @@ void main() {
         ),
       );
 
-      final list = tester.widget<ListView>(
-        find.byType(ListView),
-      );
+      final list = tester.widget<ListView>(find.byType(ListView));
 
       expect(list.physics, physics);
     });

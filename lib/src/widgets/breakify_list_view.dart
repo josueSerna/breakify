@@ -1,5 +1,4 @@
 import 'package:breakify/src/builders/breakify_builder.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../breakpoints/breakify_breakpoints.dart';
@@ -113,12 +112,8 @@ class BreakifyListView extends StatelessWidget {
       builder: (context, breakpoint, constraints) {
         final width = constraints.maxWidth;
 
-        final gap = spacing?.resolve(
-              breakpoint,
-              width,
-              effectiveBreakpoints,
-            ) ??
-            0;
+        final gap =
+            spacing?.resolve(breakpoint, width, effectiveBreakpoints) ?? 0;
 
         final isUnboundedMainAxis = scrollDirection == Axis.vertical
             ? constraints.maxHeight.isInfinite
@@ -130,7 +125,8 @@ class BreakifyListView extends StatelessWidget {
           reverse: reverse,
           primary: primary,
           padding: padding,
-          physics: physics ??
+          physics:
+              physics ??
               (isUnboundedMainAxis
                   ? const NeverScrollableScrollPhysics()
                   : null),
@@ -138,7 +134,7 @@ class BreakifyListView extends StatelessWidget {
           scrollCacheExtent: scrollCacheExtent,
           itemCount: itemCount,
           itemBuilder: itemBuilder,
-          separatorBuilder: (_, __) {
+          separatorBuilder: (_, _) {
             if (separator != null) {
               return separator!;
             }

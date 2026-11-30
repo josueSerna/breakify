@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:breakify/src/widgets/internal/breakify_equal_heigth_grid.dart';
 import 'package:breakify/src/widgets/internal/breakify_height_mode.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 /// A grid that automatically determines how many columns fit
@@ -91,19 +90,16 @@ class BreakifyResponsiveGrid extends StatelessWidget {
     this.reverse = false,
     this.primary,
     this.scrollCacheExtent,
-  })  : assert(
-          minItemWidth > 0,
-          'minItemWidth must be greater than zero.',
-        ),
-        assert(spacing >= 0, 'spacing cannot be negative.'),
-        assert(
-          childAspectRatio > 0,
-          'childAspectRatio must be greater than zero.',
-        ),
-        assert(
-          maxColumns == null || maxColumns > 0,
-          'maxColumns must be greater than zero.',
-        );
+  }) : assert(minItemWidth > 0, 'minItemWidth must be greater than zero.'),
+       assert(spacing >= 0, 'spacing cannot be negative.'),
+       assert(
+         childAspectRatio > 0,
+         'childAspectRatio must be greater than zero.',
+       ),
+       assert(
+         maxColumns == null || maxColumns > 0,
+         'maxColumns must be greater than zero.',
+       );
 
   @override
   Widget build(BuildContext context) {
@@ -120,8 +116,9 @@ class BreakifyResponsiveGrid extends StatelessWidget {
           minItemWidth + effectivePadding.horizontal,
         );
 
-        final effectiveWidth =
-            hasFiniteWidth ? constraints.maxWidth : fallbackWidth;
+        final effectiveWidth = hasFiniteWidth
+            ? constraints.maxWidth
+            : fallbackWidth;
 
         final availableWidth = math.max(
           0.0,
@@ -139,7 +136,8 @@ class BreakifyResponsiveGrid extends StatelessWidget {
             : calculatedColumns.clamp(1, maxColumns!).toInt();
 
         final isUnboundedHeight = constraints.maxHeight.isInfinite;
-        final effectivePhysics = physics ??
+        final effectivePhysics =
+            physics ??
             (isUnboundedHeight ? const NeverScrollableScrollPhysics() : null);
         final effectiveShrinkWrap = shrinkWrap || isUnboundedHeight;
 
@@ -160,10 +158,7 @@ class BreakifyResponsiveGrid extends StatelessWidget {
           );
 
           if (!hasFiniteWidth) {
-            return SizedBox(
-              width: effectiveWidth,
-              child: grid,
-            );
+            return SizedBox(width: effectiveWidth, child: grid);
           }
 
           return grid;
@@ -190,10 +185,7 @@ class BreakifyResponsiveGrid extends StatelessWidget {
         // Give the grid a finite width when its parent
         // does not provide one.
         if (!hasFiniteWidth) {
-          return SizedBox(
-            width: effectiveWidth,
-            child: grid,
-          );
+          return SizedBox(width: effectiveWidth, child: grid);
         }
 
         return grid;

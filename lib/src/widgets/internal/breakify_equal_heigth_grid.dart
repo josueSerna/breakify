@@ -1,4 +1,5 @@
 import 'package:breakify/src/widgets/internal/breakify_height_mode.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
@@ -18,20 +19,21 @@ class BreakifyEqualHeightGridLayout extends StatelessWidget {
   final BreakifyHeightMode heightMode;
   final List<Widget> children;
 
-  const BreakifyEqualHeightGridLayout(
-      {super.key,
-      required this.columns,
-      required this.crossSpacing,
-      required this.mainSpacing,
-      this.padding,
-      this.physics,
-      required this.shrinkWrap,
-      this.controller,
-      this.scrollCacheExtent,
-      required this.reverse,
-      this.primary,
-      required this.heightMode,
-      required this.children});
+  const BreakifyEqualHeightGridLayout({
+    super.key,
+    required this.columns,
+    required this.crossSpacing,
+    required this.mainSpacing,
+    this.padding,
+    this.physics,
+    required this.shrinkWrap,
+    this.controller,
+    this.scrollCacheExtent,
+    required this.reverse,
+    this.primary,
+    required this.heightMode,
+    required this.children,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -45,49 +47,46 @@ class BreakifyEqualHeightGridLayout extends StatelessWidget {
         columns: safeColumns,
         crossSpacing: crossSpacing,
         mainSpacing: mainSpacing,
-        delegate: SliverChildBuilderDelegate(
-          (context, rowIndex) {
-            final start = rowIndex * safeColumns;
-            final end = (start + safeColumns).clamp(0, children.length);
-            return Padding(
-              padding: EdgeInsets.only(bottom: mainSpacing),
-              child: _BreakifyHeightGrid(
-                  columns: safeColumns,
-                  spacing: crossSpacing,
-                  mainSpacing: 0,
-                  mode: BreakifyHeightMode.equalInRow,
-                  children: children.sublist(start, end)),
-            );
-          },
-          childCount: rowCount,
-        ),
+        delegate: SliverChildBuilderDelegate((context, rowIndex) {
+          final start = rowIndex * safeColumns;
+          final end = (start + safeColumns).clamp(0, children.length);
+          return Padding(
+            padding: EdgeInsets.only(bottom: mainSpacing),
+            child: _BreakifyHeightGrid(
+              columns: safeColumns,
+              spacing: crossSpacing,
+              mainSpacing: 0,
+              mode: BreakifyHeightMode.equalInRow,
+              children: children.sublist(start, end),
+            ),
+          );
+        }, childCount: rowCount),
         children: children,
       );
     } else {
       sliver = SliverList.builder(
-          itemCount: rowCount,
-          itemBuilder: (context, rowIndex) {
-            final start = rowIndex * safeColumns;
-            final end = (start + safeColumns).clamp(0, children.length);
-            final isLastRow = rowIndex == rowCount - 1;
+        itemCount: rowCount,
+        itemBuilder: (context, rowIndex) {
+          final start = rowIndex * safeColumns;
+          final end = (start + safeColumns).clamp(0, children.length);
+          final isLastRow = rowIndex == rowCount - 1;
 
-            return Padding(
-              padding: EdgeInsets.only(bottom: isLastRow ? 0 : mainSpacing),
-              child: _BreakifyHeightGrid(
-                  columns: safeColumns,
-                  spacing: crossSpacing,
-                  mainSpacing: 0,
-                  mode: heightMode,
-                  children: children.sublist(start, end)),
-            );
-          });
+          return Padding(
+            padding: EdgeInsets.only(bottom: isLastRow ? 0 : mainSpacing),
+            child: _BreakifyHeightGrid(
+              columns: safeColumns,
+              spacing: crossSpacing,
+              mainSpacing: 0,
+              mode: heightMode,
+              children: children.sublist(start, end),
+            ),
+          );
+        },
+      );
     }
     final effectiveSliver = padding == null
         ? sliver
-        : SliverPadding(
-            padding: padding!,
-            sliver: sliver,
-          );
+        : SliverPadding(padding: padding!, sliver: sliver);
 
     return CustomScrollView(
       controller: controller,
@@ -129,7 +128,9 @@ class _EqualRowsSliver extends SliverMultiBoxAdaptorWidget {
 
   @override
   void updateRenderObject(
-      BuildContext context, _RenderEqualRowsSliver renderObject) {
+    BuildContext context,
+    _RenderEqualRowsSliver renderObject,
+  ) {
     renderObject.update(children, columns, crossSpacing, mainSpacing);
   }
 }
@@ -145,8 +146,13 @@ class _RenderEqualRowsSliver extends RenderSliverFixedExtentBoxAdaptor {
   double _extent = 0;
 
   void update(
-      List<Widget> children, int columns, double crossSpacing, double main) {
-    var same = columns == _columns &&
+    List<Widget> children,
+    int columns,
+    double crossSpacing,
+    double main,
+  ) {
+    var same =
+        columns == _columns &&
         crossSpacing == _crossSpacing &&
         main == _mainSpacing &&
         children.length == _children.length;
@@ -218,15 +224,17 @@ class _BreakifyHeightGrid extends MultiChildRenderObjectWidget {
 
   @override
   RenderObject createRenderObject(BuildContext context) => _RenderHeightGrid(
-        columns: columns,
-        spacing: spacing,
-        mainSpacing: mainSpacing,
-        mode: mode,
-      );
+    columns: columns,
+    spacing: spacing,
+    mainSpacing: mainSpacing,
+    mode: mode,
+  );
 
   @override
   void updateRenderObject(
-      BuildContext context, _RenderHeightGrid renderObject) {
+    BuildContext context,
+    _RenderHeightGrid renderObject,
+  ) {
     renderObject
       ..columns = columns
       ..spacing = spacing
@@ -242,14 +250,11 @@ class _RenderHeightGrid extends RenderBox
         ContainerRenderObjectMixin<RenderBox, _HeightGridParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _HeightGridParentData> {
   _RenderHeightGrid({
-    required int columns,
-    required double spacing,
-    required double mainSpacing,
-    required BreakifyHeightMode mode,
-  })  : _columns = columns,
-        _spacing = spacing,
-        _mainSpacing = mainSpacing,
-        _mode = mode;
+    required this._columns,
+    required this._spacing,
+    required this._mainSpacing,
+    required this._mode,
+  });
 
   int _columns;
   int get columns => _columns;
@@ -383,14 +388,18 @@ class _RenderHeightGrid extends RenderBox
       final childConstraints = natural
           ? BoxConstraints(minWidth: columnWidth, maxWidth: columnWidth)
           : BoxConstraints.tightFor(
-              width: columnWidth, height: tightHeights![row]);
+              width: columnWidth,
+              height: tightHeights![row],
+            );
 
       var rowHeight = 0.0;
       for (var i = 0; i < rowChildren.length; i++) {
         final item = rowChildren[i];
         item.layout(childConstraints, parentUsesSize: natural);
-        (item.parentData! as _HeightGridParentData).offset =
-            Offset(i * (columnWidth + spacing), y);
+        (item.parentData! as _HeightGridParentData).offset = Offset(
+          i * (columnWidth + spacing),
+          y,
+        );
         if (natural && item.size.height > rowHeight) {
           rowHeight = item.size.height;
         }

@@ -1,6 +1,6 @@
 import 'package:breakify/breakify.dart';
 import 'package:example/features/breakify_grid/widgets/grid_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HorizontalGridScreen extends StatefulWidget {
   const HorizontalGridScreen({super.key});

@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import 'breakify_navbar_types.dart';
 
-/// Translates scroll notifications into a vertical offset for the navbar.
+/// Translates body scroll notifications into an offset for the navbar.
 ///
 /// It never owns or attaches to a `ScrollController`; it only observes the
 /// notifications bubbling up from the navbar's `body`.
@@ -46,17 +46,32 @@ class BreakifyNavbarScrollDriver extends ChangeNotifier {
   /// How much of the navbar is hidden by `hideOnScroll`, from 0 to 1.
   double get progress => Curves.easeInOut.transform(_hide.value);
 
-  /// Vertical translation to apply to the navbar. Always `<= 0`.
+  /// Translation to apply to the navbar.
   ///
   /// [distance] is how far the navbar must travel to be completely off screen.
-  double translation(double distance) {
+  /// [staticDistance] is the maximum vertical offset for `static`.
+  Offset translation(
+    double distance,
+    double staticDistance,
+    BreakifyNavbarPosition position,
+  ) {
     switch (behavior) {
       case BreakifyNavbarScrollBehavior.static:
-        return -math.min(math.max(_scrollOffset, 0.0), distance);
+        final offset = math.min(math.max(_scrollOffset, 0.0), staticDistance);
+        return Offset(
+          0,
+          position == BreakifyNavbarPosition.bottom ? offset : -offset,
+        );
       case BreakifyNavbarScrollBehavior.fixed:
-        return 0;
+        return Offset.zero;
       case BreakifyNavbarScrollBehavior.hideOnScroll:
-        return -distance * progress;
+        final offset = distance * progress;
+        return switch (position) {
+          BreakifyNavbarPosition.top => Offset(0, -offset),
+          BreakifyNavbarPosition.bottom => Offset(0, offset),
+          BreakifyNavbarPosition.left => Offset(-offset, 0),
+          BreakifyNavbarPosition.right => Offset(offset, 0),
+        };
     }
   }
 
@@ -85,7 +100,7 @@ class BreakifyNavbarScrollDriver extends ChangeNotifier {
     final delta = notification.scrollDelta ?? 0;
 
     if (pixels <= 0 || pixels >= metrics.maxScrollExtent) {
-      // Top / bottom edges (including overscroll): bounce must not toggle.
+      // Content edges (including overscroll): bounce must not toggle.
       if (pixels <= 0) _show();
       _accumulated = 0;
       return false;

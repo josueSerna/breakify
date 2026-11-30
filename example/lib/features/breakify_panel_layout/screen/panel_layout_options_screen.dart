@@ -1,5 +1,5 @@
 import 'package:breakify/breakify.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PanelLayoutOptionsScreen extends StatelessWidget {
   const PanelLayoutOptionsScreen({super.key});
@@ -34,12 +34,8 @@ class PanelLayoutOptionsScreen extends StatelessWidget {
               spacing: 16,
               runSpacing: 8,
               children: [
-                Text(
-                  'Breakpoint: ${context.breakpoint.name.toUpperCase()}',
-                ),
-                Text(
-                  'Width: ${context.breakifyWidth.toStringAsFixed(0)} px',
-                ),
+                Text('Breakpoint: ${context.breakpoint.name.toUpperCase()}'),
+                Text('Width: ${context.breakifyWidth.toStringAsFixed(0)} px'),
                 Text('Mode: ${isHorizontal ? 'horizontal' : 'vertical'}'),
               ],
             ),
@@ -51,20 +47,24 @@ class PanelLayoutOptionsScreen extends StatelessWidget {
             const SizedBox(height: 32),
             const _Variant(
               title: '1. Default',
-              description: 'reverse: false, secondaryDirection: '
+              description:
+                  'reverse: false, secondaryDirection: '
                   'Axis.vertical. Main panel on the left, secondary panels '
                   'stacked on the right.',
-              code: 'BreakifyPanelLayout(\n'
+              code:
+                  'BreakifyPanelLayout(\n'
                   '  breakpoint: BreakifyBreakpoint.lg,\n'
                   '  ...\n'
                   ')',
             ),
             const _Variant(
               title: '2. reverse: true',
-              description: 'The secondary panels move to the left and the '
+              description:
+                  'The secondary panels move to the left and the '
                   'main panel to the right. The order of the secondary '
                   'panels (1, 2, 3) is kept.',
-              code: 'BreakifyPanelLayout(\n'
+              code:
+                  'BreakifyPanelLayout(\n'
                   '  reverse: true,\n'
                   '  ...\n'
                   ')',
@@ -72,9 +72,11 @@ class PanelLayoutOptionsScreen extends StatelessWidget {
             ),
             const _Variant(
               title: '3. secondaryDirection: Axis.horizontal',
-              description: 'The secondary panels are placed side by side in '
+              description:
+                  'The secondary panels are placed side by side in '
                   'a Row, each taking an equal share of the secondary area.',
-              code: 'BreakifyPanelLayout(\n'
+              code:
+                  'BreakifyPanelLayout(\n'
                   '  secondaryDirection: Axis.horizontal,\n'
                   '  ...\n'
                   ')',
@@ -82,9 +84,11 @@ class PanelLayoutOptionsScreen extends StatelessWidget {
             ),
             const _Variant(
               title: '4. reverse + secondaryDirection',
-              description: 'Secondary panels side by side on the left and '
+              description:
+                  'Secondary panels side by side on the left and '
                   'the main panel on the right.',
-              code: 'BreakifyPanelLayout(\n'
+              code:
+                  'BreakifyPanelLayout(\n'
                   '  reverse: true,\n'
                   '  secondaryDirection: Axis.horizontal,\n'
                   '  ...\n'
@@ -157,7 +161,10 @@ class _Variant extends StatelessWidget {
               _Panel(title: 'Secondary 1', color: Colors.green, height: 110),
               _Panel(title: 'Secondary 2', color: Colors.teal, height: 110),
               _Panel(
-                  title: 'Secondary 3', color: Colors.lightGreen, height: 110),
+                title: 'Secondary 3',
+                color: Colors.lightGreen,
+                height: 110,
+              ),
             ],
           ),
         ],

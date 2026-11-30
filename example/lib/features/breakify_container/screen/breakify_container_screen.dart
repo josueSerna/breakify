@@ -2,7 +2,7 @@ import 'package:breakify/breakify.dart';
 import 'package:example/features/breakify_container/widgets/explanation.dart';
 import 'package:example/features/breakify_container/widgets/header.dart';
 import 'package:example/features/breakify_container/widgets/info_row.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BreakifyContainerScreen extends StatelessWidget {
   const BreakifyContainerScreen({super.key});

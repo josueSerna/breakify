@@ -72,7 +72,6 @@ class BreakifyInheritedScope extends InheritedWidget {
   });
 
   @override
-
   /// Notifies dependents when the breakpoint configuration changes.
   bool updateShouldNotify(BreakifyInheritedScope oldWidget) {
     return breakpoint != oldWidget.breakpoint ||

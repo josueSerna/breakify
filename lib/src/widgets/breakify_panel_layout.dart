@@ -105,11 +105,8 @@ class BreakifyPanelLayout extends StatelessWidget {
     this.breakpoints,
     this.reverse = false,
     this.secondaryDirection = Axis.vertical,
-  })  : assert(mainFlex > 0, 'mainFlex must be greater than zero.'),
-        assert(
-          secondaryFlex > 0,
-          'secondaryFlex must be greater than zero.',
-        );
+  }) : assert(mainFlex > 0, 'mainFlex must be greater than zero.'),
+       assert(secondaryFlex > 0, 'secondaryFlex must be greater than zero.');
 
   @override
   Widget build(BuildContext context) {
@@ -120,7 +117,8 @@ class BreakifyPanelLayout extends StatelessWidget {
       builder: (context, currentBreakpoint, constraints) {
         final width = constraints.maxWidth;
 
-        final isHorizontal = currentBreakpoint.index >= breakpoint.index &&
+        final isHorizontal =
+            currentBreakpoint.index >= breakpoint.index &&
             width.isFinite &&
             secondaryPanels.isNotEmpty;
 
@@ -135,8 +133,8 @@ class BreakifyPanelLayout extends StatelessWidget {
               ? Row(
                   crossAxisAlignment:
                       crossAxisAlignment == CrossAxisAlignment.stretch
-                          ? CrossAxisAlignment.start
-                          : crossAxisAlignment,
+                      ? CrossAxisAlignment.start
+                      : crossAxisAlignment,
                   children: breakifyGapChildren(
                     [
                       for (final panel in secondaryPanels)
@@ -156,14 +154,8 @@ class BreakifyPanelLayout extends StatelessWidget {
                 );
 
           final areas = [
-            Expanded(
-              flex: mainFlex,
-              child: mainPanel,
-            ),
-            Expanded(
-              flex: secondaryFlex,
-              child: secondaryArea,
-            ),
+            Expanded(flex: mainFlex, child: mainPanel),
+            Expanded(flex: secondaryFlex, child: secondaryArea),
           ];
 
           return Row(
@@ -179,10 +171,7 @@ class BreakifyPanelLayout extends StatelessWidget {
         return Column(
           crossAxisAlignment: crossAxisAlignment,
           children: breakifyGapChildren(
-            [
-              mainPanel,
-              ...secondaryPanels,
-            ],
+            [mainPanel, ...secondaryPanels],
             gap,
             Axis.vertical,
           ),

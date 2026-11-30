@@ -1,5 +1,5 @@
 import 'package:breakify/breakify.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -64,23 +64,25 @@ void main() {
       tester.getSize(find.byKey(ValueKey('card$i')));
 
   List<Widget> mixed() => [
-        card(0, 'Short'),
-        card(1, 'A much longer description that wraps. ' * 6),
-        card(2, 'Spacer card', spacer: true),
-        card(3, 'Expanded card ' * 4, expanded: true),
-        card(4, 'Last'),
-      ];
+    card(0, 'Short'),
+    card(1, 'A much longer description that wraps. ' * 6),
+    card(2, 'Spacer card', spacer: true),
+    card(3, 'Expanded card ' * 4, expanded: true),
+    card(4, 'Last'),
+  ];
 
   for (final width in [400.0, 800.0, 1300.0]) {
-    testWidgets('mixed cards, no layout errors at width $width',
-        (tester) async {
+    testWidgets('mixed cards, no layout errors at width $width', (
+      tester,
+    ) async {
       await pump(tester, width: width, children: mixed());
       expect(tester.takeException(), isNull);
     });
   }
 
-  testWidgets('cards in a row share height and fit the tallest content',
-      (tester) async {
+  testWidgets('cards in a row share height and fit the tallest content', (
+    tester,
+  ) async {
     await pump(tester, width: 800, children: mixed());
 
     expect(sizeOf(tester, 0).height, sizeOf(tester, 1).height);
@@ -93,8 +95,9 @@ void main() {
     expect(sizeOf(tester, 1).height, greaterThan(short.height));
   });
 
-  testWidgets('equal makes every card the same height across rows',
-      (tester) async {
+  testWidgets('equal makes every card the same height across rows', (
+    tester,
+  ) async {
     await pump(
       tester,
       width: 800,
@@ -132,9 +135,12 @@ void main() {
     for (var i = 0; i < 4; i++) {
       expect(sizeOf(tester, i).height, h);
     }
-    final button = tester.getRect(find.descendant(
+    final button = tester.getRect(
+      find.descendant(
         of: find.byKey(const ValueKey('card0')),
-        matching: find.byType(ElevatedButton)));
+        matching: find.byType(ElevatedButton),
+      ),
+    );
     final cardRect = tester.getRect(find.byKey(const ValueKey('card0')));
     expect(cardRect.bottom - button.bottom, lessThanOrEqualTo(20));
   });
@@ -203,8 +209,9 @@ void main() {
     expect(c4.left, c1.left);
   });
 
-  testWidgets('Spacer pushes the button to the bottom of the row',
-      (tester) async {
+  testWidgets('Spacer pushes the button to the bottom of the row', (
+    tester,
+  ) async {
     await pump(tester, width: 800, children: mixed());
 
     final spacerCard = tester.getRect(find.byKey(const ValueKey('card2')));

@@ -8,7 +8,7 @@ import 'package:example/features/breakify_panel_layout/screen/breakify_panel_lay
 import 'package:example/features/breakify_responsive_grid/screen/breakify_responsive_grid_screen.dart';
 import 'package:example/features/breakify_section/screen/breakify_section_screen.dart';
 import 'package:example/features/breakify_visibility/screen/breakify_visibility_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../widgets/example_card.dart';
 
@@ -38,49 +38,56 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(height: 32),
           ExampleCard(
             title: 'BreakifyContainer',
-            description: 'Constrains the maximum width of your content '
+            description:
+                'Constrains the maximum width of your content '
                 'and keeps it centered.',
             icon: Icons.crop_square,
             page: BreakifyContainerScreen(),
           ),
           ExampleCard(
             title: 'BreakifyGrid',
-            description: 'Creates responsive grids that adapt to '
+            description:
+                'Creates responsive grids that adapt to '
                 'the available space.',
             icon: Icons.grid_view,
             page: BreakifyGridScreen(),
           ),
           ExampleCard(
             title: 'BreakifyResponsiveGrid',
-            description: 'Automatically calculates the columns that fit '
+            description:
+                'Automatically calculates the columns that fit '
                 'the available width.',
             icon: Icons.grid_4x4,
             page: BreakifyResponsiveGridScreen(),
           ),
           ExampleCard(
             title: 'BreakifySection (experimental)',
-            description: 'Full-width page sections with responsive padding, '
+            description:
+                'Full-width page sections with responsive padding, '
                 'minimum height and full viewport height.',
             icon: Icons.web,
             page: BreakifySectionScreen(),
           ),
           ExampleCard(
             title: 'BreakifyAdaptativeLayout',
-            description: 'Automatically switches between a Column and Row '
+            description:
+                'Automatically switches between a Column and Row '
                 'based on the current breakpoint.',
             icon: Icons.view_agenda,
             page: BreakifyAdaptativLayoutScreen(),
           ),
           ExampleCard(
             title: 'BreakifyPanelLayout',
-            description: 'Places a main panel beside stacked secondary panels '
+            description:
+                'Places a main panel beside stacked secondary panels '
                 'at a selected breakpoint.',
             icon: Icons.dashboard,
             page: BreakifyPanelLayoutScreen(),
           ),
           ExampleCard(
             title: 'BreakifyListView',
-            description: 'Builds a responsive and scrollable list with '
+            description:
+                'Builds a responsive and scrollable list with '
                 'configurable spacing, separators and scroll direction.',
             icon: Icons.list,
             page: BreakifyListViewScreen(),
@@ -95,7 +102,8 @@ class HomeScreen extends StatelessWidget {
           ),
           ExampleCard(
             title: 'BreakifyNavbar (experimental)',
-            description: 'Responsive navbar with dropdown or drawer menu '
+            description:
+                'Responsive navbar with dropdown or drawer menu '
                 'and configurable scroll behavior.',
             icon: Icons.menu_open,
             page: BreakifyNavbarScreen(),

@@ -1,6 +1,6 @@
 import 'package:breakify/breakify.dart';
 import 'package:example/presentation/screens/home_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   runApp(const BreakifyExampleApp());
@@ -14,7 +14,7 @@ class BreakifyExampleApp extends StatelessWidget {
     return BreakifyScope(
       breakpoints: BreakifyBreakpoints.defaults,
       child: MaterialApp(
-        title: 'Flexify Example',
+        title: 'Breakify Example',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.indigo),
         builder: (context, child) {

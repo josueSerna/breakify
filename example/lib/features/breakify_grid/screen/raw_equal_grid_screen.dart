@@ -1,5 +1,5 @@
 import 'package:breakify/breakify.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Experimental: `BreakifyHeightMode.equal` with raw, unstyled cards and
 /// deliberately uneven content. Lets you tweak the amount of cards and how
@@ -76,10 +76,7 @@ class _RawEqualGridScreenState extends State<RawEqualGridScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('#$i'),
-                        Text(_text(i)),
-                      ],
+                      children: [Text('#$i'), Text(_text(i))],
                     ),
                   ),
               ],

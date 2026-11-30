@@ -25,7 +25,7 @@
   <a href="https://github.com/josueSerna/breakify/blob/main/LICENSE">
     <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT">
   </a>
-  <img src="https://img.shields.io/badge/flutter-%3E%3D3.27.0-02569B?logo=flutter" alt="Flutter SDK">
+  <img src="https://img.shields.io/badge/flutter-%3E%3D3.47.0-02569B?logo=flutter" alt="Flutter SDK">
 </p>
 
 <p align="center">
@@ -60,7 +60,7 @@
   - [BreakifyListView](#breakifylistview)
   - [BreakifyContainer](#breakifycontainer)
   - [BreakifySection (experimental)](#breakifysection-experimental)
-  - [BreakifyNavbar (experimental)](#breakifynavbar-experimental)
+  - [BreakifyNavbar](#breakifynavbar)
   - [BreakifyVisibility](#breakifyvisibility)
   - [BreakifyBuilder](#breakifybuilder)
   - [BreakifyDebugBanner](#breakifydebugbanner)
@@ -73,6 +73,25 @@
 ---
 
 ## Últimas Actualizaciones Importantes
+
+### `BreakifyNavbar` ahora usa `material_ui`
+
+> **Cambio incompatible (breaking).** Breakify ahora depende de `material_ui`
+> y requiere Dart `3.13.0` o superior y Flutter `3.47.0` o superior.
+
+Las aplicaciones que usen `BreakifyNavbar` deben usar los widgets, temas y
+localizaciones de Material del mismo paquete. Reemplaza la importación antigua:
+
+```dart
+// Antes
+import 'package:flutter/material.dart';
+
+// Después
+import 'package:material_ui/material_ui.dart';
+```
+
+Evita mezclar widgets Material de `package:flutter/material.dart` con
+`material_ui` en el mismo árbol de widgets.
 
 ### `heightMode` reemplaza a `equalHeight` en `BreakifyGrid` y `BreakifyResponsiveGrid`
 
@@ -200,7 +219,7 @@ La lógica responsiva se mantiene centralizada, haciendo tus widgets más fácil
 * Listas responsivas (verticales y horizontales)
 * Layouts de panel principal y paneles secundarios
 * Secciones de página experimentales (`BreakifySection`)
-* Navbar responsivo experimental (`BreakifyNavbar`)
+* Navbar responsivo (`BreakifyNavbar`)
 * Visibilidad condicional según breakpoint, global o local
 * Banner de breakpoint configurable para desarrollo
 
@@ -208,8 +227,8 @@ La lógica responsiva se mantiene centralizada, haciendo tus widgets más fácil
 
 ## Requisitos
 
-* Dart SDK `>=3.0.0`
-* Flutter SDK `>=3.27.0`
+* Dart SDK `>=3.13.0`
+* Flutter SDK `>=3.47.0`
 
 ---
 
@@ -219,7 +238,7 @@ Agrega Breakify a tu `pubspec.yaml`.
 
 ```yaml
 dependencies:
-  breakify: ^0.3.0
+  breakify: ^0.4.0
 ```
 
 Luego importa el paquete.
@@ -697,19 +716,36 @@ Requiere un `BreakifyScope`.
 
 ---
 
-### BreakifyNavbar (experimental)
+### BreakifyNavbar
 
-> **Experimental en 0.3.0:** su API podría cambiar en próximas versiones.
+> **Experimental:** `BreakifyNavbar` está disponible para pruebas. Su API y
+> comportamiento pueden cambiar en una versión futura.
 
-Navbar responsivo. Desde el `breakpoint` (por defecto `md`) las opciones se
-muestran en horizontal; por debajo, un botón hamburguesa abre un menú
-`dropdown` o `drawer`.
+Barra de navegación que puede ubicarse arriba, abajo, a la izquierda o a la
+derecha de la página. Arriba y abajo organiza las opciones horizontalmente;
+izquierda y derecha, verticalmente. Por defecto utiliza navegación inferior en
+`sm`, barra lateral izquierda compacta en `md` y extendida desde `lg`. Para
+conservar el comportamiento anterior, configura
+`position: BreakifyNavbarPosition.top`: desde `breakpoint` (por defecto `md`)
+las opciones se muestran en línea y, por debajo, un botón hamburguesa abre un
+menú `dropdown` o `drawer`. La posición inferior muestra sus opciones
+directamente. Las posiciones laterales usan un menú móvil superior en `sm`,
+una barra compacta en `md` (etiquetas debajo de los iconos) y una barra
+extendida desde `lg` (etiquetas al lado de los iconos). Estos cambios usan
+los anchos de breakpoint configurados en `BreakifyScope`. En la barra compacta,
+las opciones comparten la altura necesaria para la etiqueta más alta.
 
 ```dart
 BreakifyNavbar(
+  position: BreakifyNavbarPosition.top,
   logo: Image.asset('assets/logo.png', height: 32),
   items: [
-    BreakifyNavbarItem(label: 'Inicio', icon: Icons.home, onTap: () {}),
+    BreakifyNavbarItem(
+      label: 'Inicio',
+      icon: Icons.home,
+      selected: true,
+      onTap: () {},
+    ),
     BreakifyNavbarItem(label: 'Servicios', icon: Icons.work, onTap: () {}),
     BreakifyNavbarItem(label: 'Contacto', onTap: () {}, enabled: false),
   ],
@@ -720,16 +756,105 @@ BreakifyNavbar(
 )
 ```
 
+- `position`: `BreakifyNavbarPosition.top`, `.bottom`,
+  `.left` o `.right`. Usa `.top` para una cabecera habitual, `.bottom` para
+  navegación inferior móvil o `.left` / `.right` para una barra lateral. La
+  opción `breakpoint` controla el cambio de menú en `top`. Las posiciones
+  laterales usan `sm`, `md` y `lg`; su menú móvil respeta `menuType` y
+  `drawerSide`, igual que el menú móvil superior.
+- Para cambiar la posición de forma responsiva, pasa un `BreakifyValue`. Los
+  breakpoints heredan el valor definido más cercano anterior:
+
+```dart
+BreakifyNavbar(
+  position: const BreakifyValue<BreakifyNavbarPosition>(
+    sm: BreakifyNavbarPosition.bottom,
+    md: BreakifyNavbarPosition.left,
+    lg: BreakifyNavbarPosition.top,
+  ),
+  items: [
+    BreakifyNavbarItem(label: 'Inicio', icon: Icons.home, onTap: () {}),
+    BreakifyNavbarItem(label: 'Ajustes', icon: Icons.settings, onTap: () {}),
+  ],
+  body: ListView(children: const [Text('Contenido de la página')]),
+)
+```
+
+- La pantalla Navbar de la app de ejemplo permite probar las cuatro
+  posiciones fijas y la configuración responsiva predeterminada
+  `bottom` → `left`.
+- `logo` no se muestra en `bottom`, incluido cualquier botón de regreso que
+  contenga.
 - `menuType`: `dropdown` (se despliega bajo el navbar) o `drawer` (panel
   lateral sobre el contenido; se cierra tocando fuera, con el icono de cierre
   o al elegir una opción).
+- El botón atrás de Android cierra el menú móvil abierto; si está cerrado, la
+  navegación normal de rutas continúa.
 - `scrollBehavior`: `fixed` (siempre visible, por defecto), `static` (se va
   con el contenido) o `hideOnScroll` (se oculta al bajar y vuelve al subir;
-  `scrollThreshold` define la sensibilidad).
+  las barras horizontales se desplazan verticalmente y las laterales
+  horizontalmente; `scrollThreshold` define la sensibilidad).
+- Usa `selected: true` en la opción de la página actual; se resalta en
+  barras horizontales y verticales y en el menú móvil superior, sin cambiar
+  `enabled` ni `onTap`.
+- La navegación inferior y lateral resalta juntos el icono y el texto de la
+  opción seleccionada. En la barra inferior Material la selección es un único
+  fondo redondeado que contiene ambos; se desactivan el indicador separado de
+  Material tras el icono y sus overlays de hover, foco y pulsación.
+- `selection` define el aspecto de la opción seleccionada, en todas las
+  posiciones y en el dropdown y drawer móviles. Recibe un
+  `BreakifyNavbarSelection`:
+  - `BreakifyNavbarSelection.filled(...)` (por defecto): un fondo redondeado
+    que contiene el icono y el texto. `color` lo define (por defecto el
+    `foregroundColor` al 12 % de opacidad) y `borderRadius` lo redondea.
+  - `BreakifyNavbarSelection.underline(...)`: una línea en el borde inferior
+    de la opción seleccionada, bajo su texto. `color` la define (por defecto
+    `foregroundColor`) y `thickness` su grosor (por defecto 2).
+  - `BreakifyNavbarSelection.none(...)`: sin forma; solo cambian los colores.
+  - Todos aceptan `foregroundColor` para cambiar el color del icono y el
+    texto seleccionados. Los colores no definidos usan el `foregroundColor`
+    del navbar; las opciones deshabilitadas conservan su color atenuado. En
+    el estilo `filled`, las opciones horizontales superiores y el menú móvil
+    conservan sus formas actuales.
+
+  ```dart
+  BreakifyNavbar(
+    selection: const BreakifyNavbarSelection.underline(
+      color: Colors.indigo,
+      thickness: 3,
+    ),
+    // ...
+  )
+  ```
+- También puedes proporcionar `selectedIndex` y actualizarlo desde
+  `onDestinationSelected`. Un índice no nulo prevalece sobre `selected`,
+  debe estar dentro de `items` y la aplicación debe actualizarlo. Al pulsar
+  una opción habilitada se ejecuta primero su `onTap` y después
+  `onDestinationSelected`. Cada elemento puede usar `selectedIcon` para
+  mostrar otro icono cuando está seleccionado.
+- La barra inferior utiliza `NavigationBar` de Material cuando hay al menos
+  dos opciones y exactamente una selección. En los demás casos conserva la
+  barra anterior, compatible con cero opciones, una opción o ninguna selección.
+- La barra inferior usa `height` como altura mínima y crece para etiquetas
+  largas; cada pareja icono-etiqueta se centra verticalmente en la barra y las
+  etiquetas se alinean al centro, de modo que el texto en varias líneas (como
+  "Customer Support") queda centrado bajo el icono al estrechar la pantalla.
+  Las opciones de una sola línea quedan centradas, no pegadas arriba junto a
+  las de dos líneas. Sin selección, la barra de botones mantiene iconos y
+  etiquetas alineados arriba.
+- Las opciones de escritorio hacen scroll horizontal si superan el ancho
+  disponible.
+- Las opciones inferiores también hacen scroll horizontal; las laterales,
+  vertical.
+- Las opciones del menú `dropdown` hacen scroll vertical si superan la altura
+  disponible; el `drawer` también permite desplazamiento vertical. No hay un
+  límite fijo de opciones. Como recomendación de usabilidad, procura mantener
+  entre 5 y 6 destinos principales cuando sea posible.
 - También configurable: `logo`, `menuIcon`, `closeIcon`, `backgroundColor`,
   `foregroundColor`, `menuBackgroundColor`, `height`, `padding`,
   `itemSpacing`, `drawerWidth`, `drawerOverlayColor`, `animationDuration`
-  y `elevation`.
+  y `elevation`. `drawerWidth` controla el ancho del drawer y de las barras
+  laterales extendidas; las barras compactas usan 160 píxeles lógicos.
 - `logoMaxHeight` (por defecto 80): el logo ya no se comprime al `height` de
   la barra; puede crecer hasta este valor, centrado, y se pinta fuera de los
   bordes de la barra (sin recorte) si es más alto que `height`.
@@ -739,15 +864,14 @@ Limitaciones conocidas:
 - Requiere un `BreakifyScope` y un ancestro Material.
 - Envuelve el contenido de la página en `body`. Escucha las notificaciones de
   scroll de `body` y nunca usa un `ScrollController`.
-- Con `fixed` y `hideOnScroll` el body se coloca debajo del navbar. Con
-  `static` el navbar se superpone al body, que debe aplicar el padding
-  superior (`MediaQuery.paddingOf(context).top`) si usa un `padding` propio,
-  `SingleChildScrollView` o `CustomScrollView`.
+- Con `fixed` y `hideOnScroll` se reserva espacio en el borde del navbar.
+  Con `static`, el navbar se superpone al body y proporciona padding de
+  `MediaQuery` en ese borde. Asegúrate de aplicarlo en el body; en particular,
+  un `ListView` vertical no aplica automáticamente el padding izquierdo o
+  derecho. El padding personalizado y los scrolls personalizados deben tener
+  en cuenta el borde ocupado.
 - `static` y `hideOnScroll` necesitan un scrollable vertical de nivel
   superior en `body`.
-- Las opciones de escritorio no hacen scroll: demasiadas opciones desbordan.
-- El botón atrás de Android no cierra el menú móvil.
-
 ---
 
 ### BreakifyVisibility

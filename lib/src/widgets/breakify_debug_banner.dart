@@ -88,10 +88,7 @@ class BreakifyDebugBanner extends StatelessWidget {
               right: _isLeft ? null : 0,
               child: IgnorePointer(
                 child: SafeArea(
-                  child: _Banner(
-                    breakpoint: breakpoint,
-                    width: width,
-                  ),
+                  child: _Banner(breakpoint: breakpoint, width: width),
                 ),
               ),
             ),
@@ -120,10 +117,7 @@ class _Banner extends StatelessWidget {
   /// Current screen width in logical pixels.
   final double width;
 
-  const _Banner({
-    required this.breakpoint,
-    required this.width,
-  });
+  const _Banner({required this.breakpoint, required this.width});
 
   @override
   Widget build(BuildContext context) {

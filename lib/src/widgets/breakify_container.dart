@@ -83,10 +83,7 @@ class BreakifyContainer extends StatelessWidget {
         );
 
         if (margin != null) {
-          content = Padding(
-            padding: margin!,
-            child: content,
-          );
+          content = Padding(padding: margin!, child: content);
         }
 
         if (padding != null) {
@@ -96,10 +93,7 @@ class BreakifyContainer extends StatelessWidget {
           );
         }
 
-        return Align(
-          alignment: alignment,
-          child: content,
-        );
+        return Align(alignment: alignment, child: content);
       },
     );
   }

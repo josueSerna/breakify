@@ -1,19 +1,14 @@
 import 'package:breakify/breakify.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Widget createApp({
-    required double width,
-    required Widget child,
-  }) {
+  Widget createApp({required double width, required Widget child}) {
     return MediaQuery(
       data: MediaQueryData(size: Size(width, 800)),
       child: Directionality(
         textDirection: TextDirection.ltr,
-        child: BreakifyScope(
-          child: child,
-        ),
+        child: BreakifyScope(child: child),
       ),
     );
   }
@@ -23,9 +18,7 @@ void main() {
       await tester.pumpWidget(
         createApp(
           width: 800,
-          child: const BreakifyContainer(
-            child: Text('Hello'),
-          ),
+          child: const BreakifyContainer(child: Text('Hello')),
         ),
       );
 
@@ -37,9 +30,7 @@ void main() {
         createApp(
           width: 800,
           child: const BreakifyContainer(
-            padding: BreakifyValue(
-              sm: EdgeInsets.all(16),
-            ),
+            padding: BreakifyValue(sm: EdgeInsets.all(16)),
             child: Text('Padding'),
           ),
         ),
@@ -47,10 +38,7 @@ void main() {
 
       final padding = tester.widget<Padding>(find.byType(Padding).first);
 
-      expect(
-        padding.padding,
-        const EdgeInsets.all(16),
-      );
+      expect(padding.padding, const EdgeInsets.all(16));
     });
 
     testWidgets('applies margin', (tester) async {
@@ -78,14 +66,9 @@ void main() {
         ),
       );
 
-      final align = tester.widget<Align>(
-        find.byType(Align),
-      );
+      final align = tester.widget<Align>(find.byType(Align));
 
-      expect(
-        align.alignment,
-        Alignment.bottomCenter,
-      );
+      expect(align.alignment, Alignment.bottomCenter);
     });
 
     testWidgets('creates constrained content', (tester) async {
@@ -116,10 +99,7 @@ void main() {
           width: 900,
           child: const BreakifyContainer(
             breakpoints: custom,
-            maxWidth: BreakifyValue(
-              sm: 500.0,
-              lg: 800.0,
-            ),
+            maxWidth: BreakifyValue(sm: 500.0, lg: 800.0),
             child: Text('Custom'),
           ),
         ),

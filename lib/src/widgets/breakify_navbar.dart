@@ -1,21 +1,32 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../scope/breakify_scope.dart';
 import '../breakpoints/breakify_breakpoints.dart';
+import '../scope/breakify_scope.dart';
+import '../values/breakify_resolvable.dart';
+import '../values/breakify_value.dart';
 import 'breakify_navbar_item.dart';
+import 'breakify_navbar_selection.dart';
 import 'internal/breakify_navbar_bar.dart';
 import 'internal/breakify_navbar_menu.dart';
 import 'internal/breakify_navbar_scroll_driver.dart';
 import 'internal/breakify_navbar_types.dart';
 
-/// A responsive navigation bar with a built-in mobile menu.
+/// A responsive navigation bar with horizontal and vertical positions.
 ///
-/// > **Experimental.** Introduced in Breakify 0.3.0. Its API and behavior
-/// > may change in future versions.
+/// **Experimental:** This widget is available for evaluation. Its API and
+/// behavior may change in a future release.
 ///
-/// At [breakpoint] and above (read from the nearest `BreakifyScope`), the
-/// [items] are laid out horizontally. Below it, the navbar shows a hamburger
-/// button that opens either a dropdown or a drawer ([menuType]).
+/// [position] controls the navbar's location and orientation. It accepts a
+/// fixed [BreakifyNavbarPosition] or a responsive [BreakifyValue]. The default
+/// is bottom navigation at `sm` and a left rail from `md`.
+/// Set [BreakifyNavbarPosition.top] explicitly for horizontal items at
+/// [breakpoint] and above and a mobile menu below it. Side positions use the
+/// top mobile menu at `sm`, a compact rail at `md`, and an extended rail at
+/// `lg` and above. Compact rail items share the height of the tallest item.
+/// Bottom navigation shows its items directly. With a selection, the
+/// selected destination uses a single background around its icon and label,
+/// and each icon and label pair is centered vertically with centered label
+/// text, so wrapped labels stay centered on narrow screens.
 ///
 /// ## Usage
 ///
@@ -40,9 +51,10 @@ import 'internal/breakify_navbar_types.dart';
 /// The navbar never creates or owns a `ScrollController`. It listens to the
 /// `ScrollNotification`s that bubble up from [body] and only considers the
 /// vertical, top-level (depth 0) scrollable. Scrollables nested deeper, or
-/// scrolling outside [body], are ignored.
+/// scrolling outside [body], are ignored. For side positions,
+/// [BreakifyNavbarScrollBehavior.hideOnScroll] slides the navbar horizontally.
 ///
-/// - [BreakifyNavbarScrollBehavior.static]: moves up 1:1 with the scroll
+/// - [BreakifyNavbarScrollBehavior.static]: follows the vertical scroll
 ///   offset until it leaves the screen.
 /// - [BreakifyNavbarScrollBehavior.fixed]: always visible.
 /// - [BreakifyNavbarScrollBehavior.hideOnScroll]: slides out when scrolling
@@ -53,32 +65,50 @@ import 'internal/breakify_navbar_types.dart';
 ///
 /// - Requires a `BreakifyScope` and a Material ancestor (such as
 ///   `MaterialApp`).
-/// - With `fixed` and `hideOnScroll`, [body] is laid out below the navbar and
-///   is never covered. With `hideOnScroll` it grows to fill the space when
-///   the navbar hides.
+/// - With `fixed` and `hideOnScroll`, space is reserved at the navbar's edge
+///   and [body] is never covered. With `hideOnScroll` it grows to fill the
+///   space when the navbar hides.
 /// - With `static`, the navbar overlays [body] so it can scroll away with
-///   the content. [body] receives the navbar height as top `MediaQuery`
-///   padding, which a default `ListView`/`GridView` applies automatically. If
-///   you set your own `padding` or use `SingleChildScrollView` /
-///   `CustomScrollView`, add `MediaQuery.paddingOf(context).top` yourself,
-///   otherwise the first content is covered.
+///   the content. [body] receives the navbar's occupied edge as `MediaQuery`
+///   padding. Ensure that the body applies it; a vertical `ListView` does not
+///   automatically apply left or right padding. Custom padding and custom
+///   scroll views must also account for the occupied edge.
 /// - `static` and `hideOnScroll` need a vertical scrollable as the top-level
 ///   scrollable of [body].
-/// - Desktop items are not scrollable: too many items for the available
-///   width will overflow.
+/// - Desktop items scroll horizontally when they exceed the available width.
+/// - Dropdown items scroll vertically when they exceed the available height.
+/// - Side navigation items scroll vertically when they exceed the available
+///   height.
 /// - Resizing to a desktop width closes the mobile menu.
-/// - The Android back button does not close the mobile menu.
 class BreakifyNavbar extends StatefulWidget {
-  /// Breakpoint at which the horizontal (desktop) navbar starts to be used.
+  /// Position and orientation of the navbar.
   ///
-  /// Below it, the mobile menu is shown. Defaults to [BreakifyBreakpoint.md].
+  /// Defaults to bottom at `sm` and left from `md`.
+  ///
+  /// Pass a [BreakifyValue] to change positions at different breakpoints.
+  final BreakifyResolvable<BreakifyNavbarPosition> position;
+
+  /// Breakpoint for inline `top` items.
+  ///
+  /// Below it, `top` shows its mobile menu. Side positions instead use the
+  /// `sm`, `md`, and `lg` breakpoints to select their layout.
+  /// Defaults to [BreakifyBreakpoint.md].
   final BreakifyBreakpoint breakpoint;
 
-  /// Optional widget shown at the start of the navbar.
+  /// Optional widget shown at the start of the navbar, except in `bottom`.
   final Widget? logo;
 
   /// Navigation options.
   final List<BreakifyNavbarItem> items;
+
+  /// The app-controlled selected destination, or null to use item selections.
+  ///
+  /// When provided, this overrides each item's `selected` flag. The index must
+  /// be within [items]. The app must rebuild with the updated index.
+  final int? selectedIndex;
+
+  /// Called after the selected item's `onTap` with its index.
+  final ValueChanged<int>? onDestinationSelected;
 
   /// Page content displayed under the navbar.
   ///
@@ -108,7 +138,16 @@ class BreakifyNavbar extends StatefulWidget {
   /// Color of texts and icons. Defaults to the theme's `colorScheme.onSurface`.
   final Color? foregroundColor;
 
-  /// Height of the bar, excluding the top safe area. Defaults to 64.
+  /// Style of the selected destination: a filled background, an underline, or
+  /// only a color change. Applies to every position and to the mobile menu.
+  ///
+  /// Defaults to [BreakifyNavbarSelection.new], a filled rounded background
+  /// that contains the icon and the label.
+  final BreakifyNavbarSelection selection;
+
+  /// Height of a horizontal bar, excluding its safe area. Defaults to 64.
+  ///
+  /// For bottom navigation this is a minimum; the bar grows to fit its labels.
   final double height;
 
   /// Maximum height the [logo] can take in the bar. Defaults to 80.
@@ -121,7 +160,7 @@ class BreakifyNavbar extends StatefulWidget {
   /// Inner horizontal padding of the bar. Defaults to 16 on both sides.
   final EdgeInsetsGeometry padding;
 
-  /// Horizontal gap between desktop items. Defaults to 8.
+  /// Horizontal gap between horizontal navigation items. Defaults to 8.
   final double itemSpacing;
 
   /// Background of the dropdown or drawer. Defaults to [backgroundColor].
@@ -131,8 +170,8 @@ class BreakifyNavbar extends StatefulWidget {
   /// [BreakifyNavbarDrawerSide.left].
   final BreakifyNavbarDrawerSide drawerSide;
 
-  /// Width of the drawer, limited to 85% of the available width.
-  /// Defaults to 280.
+  /// Width of the drawer or extended left/right rail, limited to 85% of the
+  /// available width. Compact side rails use a width of 160. Defaults to 280.
   final double drawerWidth;
 
   /// Color of the barrier shown behind the drawer.
@@ -148,6 +187,12 @@ class BreakifyNavbar extends StatefulWidget {
     super.key,
     required this.items,
     required this.body,
+    this.position = const BreakifyValue<BreakifyNavbarPosition>(
+      sm: BreakifyNavbarPosition.bottom,
+      md: BreakifyNavbarPosition.left,
+    ),
+    this.selectedIndex,
+    this.onDestinationSelected,
     this.breakpoint = BreakifyBreakpoint.md,
     this.logo,
     this.menuType = BreakifyNavbarMenuType.dropdown,
@@ -157,6 +202,7 @@ class BreakifyNavbar extends StatefulWidget {
     this.closeIcon = Icons.close,
     this.backgroundColor,
     this.foregroundColor,
+    this.selection = const BreakifyNavbarSelection(),
     this.height = 64,
     this.logoMaxHeight = 80,
     this.padding = const EdgeInsets.symmetric(horizontal: 16),
@@ -167,7 +213,11 @@ class BreakifyNavbar extends StatefulWidget {
     this.drawerOverlayColor = Colors.black54,
     this.animationDuration = const Duration(milliseconds: 250),
     this.elevation = 2,
-  });
+  }) : assert(
+         selectedIndex == null ||
+             (selectedIndex >= 0 && selectedIndex < items.length),
+         'selectedIndex must identify an item.',
+       );
 
   @override
   State<BreakifyNavbar> createState() => _BreakifyNavbarState();
@@ -183,12 +233,11 @@ class _BreakifyNavbarState extends State<BreakifyNavbar>
   @override
   void initState() {
     super.initState();
-    _menu =
-        AnimationController(vsync: this, duration: widget.animationDuration);
-    _drawerAnimation = CurvedAnimation(
-      parent: _menu,
-      curve: Curves.easeInOut,
+    _menu = AnimationController(
+      vsync: this,
+      duration: widget.animationDuration,
     );
+    _drawerAnimation = CurvedAnimation(parent: _menu, curve: Curves.easeInOut);
     _scroll = BreakifyNavbarScrollDriver(
       vsync: this,
       behavior: widget.scrollBehavior,
@@ -200,7 +249,7 @@ class _BreakifyNavbarState extends State<BreakifyNavbar>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _closeIfDesktop();
+    _closeIfMenuUnavailable();
   }
 
   @override
@@ -215,7 +264,7 @@ class _BreakifyNavbarState extends State<BreakifyNavbar>
         ..behavior = widget.scrollBehavior
         ..reset();
     }
-    _closeIfDesktop();
+    _closeIfMenuUnavailable();
   }
 
   @override
@@ -228,8 +277,19 @@ class _BreakifyNavbarState extends State<BreakifyNavbar>
 
   bool get _isDesktop => context.breakpoint.index >= widget.breakpoint.index;
 
-  void _closeIfDesktop() {
-    if (_isDesktop && _menuOpen) {
+  BreakifyNavbarPosition get _position =>
+      context.resolve<BreakifyNavbarPosition>(widget.position);
+
+  bool get _sideMobile =>
+      (_position == BreakifyNavbarPosition.left ||
+          _position == BreakifyNavbarPosition.right) &&
+      context.breakpoint == BreakifyBreakpoint.sm;
+
+  bool get _showsMobileMenu =>
+      (_position == BreakifyNavbarPosition.top && !_isDesktop) || _sideMobile;
+
+  void _closeIfMenuUnavailable() {
+    if (!_showsMobileMenu && _menuOpen) {
       _menuOpen = false;
       _menu.value = 0;
       _scroll.locked = false;
@@ -246,35 +306,112 @@ class _BreakifyNavbarState extends State<BreakifyNavbar>
     if (_menuOpen) _toggleMenu();
   }
 
-  void _select(BreakifyNavbarItem item) {
+  void _select(int index) {
     _closeMenu();
+    final item = widget.items[index];
+    final onDestinationSelected = widget.onDestinationSelected;
     item.onTap();
+    onDestinationSelected?.call(index);
   }
 
-  /// `static` overlays the body (it must apply the top padding itself so the
-  /// navbar can scroll away with it). The other behaviors place the body
-  /// below the navbar, so it is never covered.
-  Widget _buildBody(MediaQueryData media, double extent) {
+  /// `static` overlays the body so it can scroll away with the content.
+  /// Other behaviors reserve the navbar's edge in the body layout.
+  Widget _buildBody(
+    MediaQueryData media,
+    BreakifyNavbarPosition position,
+    double extent,
+  ) {
     if (widget.scrollBehavior == BreakifyNavbarScrollBehavior.static) {
+      final padding = switch (position) {
+        BreakifyNavbarPosition.top => media.padding.copyWith(top: extent),
+        BreakifyNavbarPosition.bottom => media.padding.copyWith(bottom: extent),
+        BreakifyNavbarPosition.left => media.padding.copyWith(left: extent),
+        BreakifyNavbarPosition.right => media.padding.copyWith(right: extent),
+      };
       return MediaQuery(
-        data: media.copyWith(padding: media.padding.copyWith(top: extent)),
+        data: media.copyWith(padding: padding),
         child: widget.body,
       );
     }
 
+    final padding = switch (position) {
+      BreakifyNavbarPosition.top => media.padding.copyWith(top: 0),
+      BreakifyNavbarPosition.bottom => media.padding.copyWith(bottom: 0),
+      BreakifyNavbarPosition.left => media.padding.copyWith(left: 0),
+      BreakifyNavbarPosition.right => media.padding.copyWith(right: 0),
+    };
+
     return AnimatedBuilder(
       animation: _scroll,
-      builder: (context, child) => Column(
-        children: [
-          SizedBox(height: extent * (1 - _scroll.progress)),
-          Expanded(child: child!),
-        ],
-      ),
+      builder: (context, child) {
+        final spacer = extent * (1 - _scroll.progress);
+        // Padding, unlike a Column/Row spacer, never overflows a viewport
+        // smaller than the navbar.
+        return Padding(
+          padding: switch (position) {
+            BreakifyNavbarPosition.top => EdgeInsets.only(top: spacer),
+            BreakifyNavbarPosition.bottom => EdgeInsets.only(bottom: spacer),
+            BreakifyNavbarPosition.left => EdgeInsets.only(left: spacer),
+            BreakifyNavbarPosition.right => EdgeInsets.only(right: spacer),
+          },
+          child: child,
+        );
+      },
       child: MediaQuery(
-        data: media.copyWith(padding: media.padding.copyWith(top: 0)),
+        data: media.copyWith(padding: padding),
         child: widget.body,
       ),
     );
+  }
+
+  Widget _buildPositionedNavbar({
+    required BreakifyNavbarPosition position,
+    required double extent,
+    required double hideDistance,
+    required double staticDistance,
+    required Widget bar,
+    Widget? dropdown,
+  }) {
+    final child = dropdown == null
+        ? bar
+        : Column(mainAxisSize: MainAxisSize.min, children: [bar, dropdown]);
+    final animated = AnimatedBuilder(
+      animation: _scroll,
+      builder: (context, child) => Transform.translate(
+        offset: _scroll.translation(hideDistance, staticDistance, position),
+        child: child,
+      ),
+      child: child,
+    );
+
+    return switch (position) {
+      BreakifyNavbarPosition.top => Positioned(
+        top: 0,
+        left: 0,
+        right: 0,
+        child: animated,
+      ),
+      BreakifyNavbarPosition.bottom => Positioned(
+        bottom: 0,
+        left: 0,
+        right: 0,
+        child: animated,
+      ),
+      BreakifyNavbarPosition.left => Positioned(
+        top: 0,
+        bottom: 0,
+        left: 0,
+        width: extent,
+        child: animated,
+      ),
+      BreakifyNavbarPosition.right => Positioned(
+        top: 0,
+        bottom: 0,
+        right: 0,
+        width: extent,
+        child: animated,
+      ),
+    };
   }
 
   @override
@@ -283,93 +420,151 @@ class _BreakifyNavbarState extends State<BreakifyNavbar>
     final background = widget.backgroundColor ?? theme.colorScheme.surface;
     final foreground = widget.foregroundColor ?? theme.colorScheme.onSurface;
     final menuBackground = widget.menuBackgroundColor ?? background;
-    final desktop = _isDesktop;
+    final media = MediaQuery.of(context);
+    final position = _sideMobile ? BreakifyNavbarPosition.top : _position;
+    final mobileTop = _showsMobileMenu;
+    final compactSide = context.breakpoint == BreakifyBreakpoint.md;
     final isDrawer = widget.menuType == BreakifyNavbarMenuType.drawer;
 
-    final media = MediaQuery.of(context);
-    final topInset = media.padding.top;
-    final extent = widget.height + topInset;
-    final hideDistance = extent + widget.elevation * 4;
-
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: NotificationListener<ScrollNotification>(
-            onNotification: (n) => _scroll.onNotification(n, extent),
-            child: RepaintBoundary(child: _buildBody(media, extent)),
-          ),
-        ),
-        Positioned.fill(
-          child: !desktop && !isDrawer
-              ? _DismissBarrier(animation: _menu, onTap: _closeMenu)
-              : const SizedBox.shrink(),
-        ),
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          child: AnimatedBuilder(
-            animation: _scroll,
-            builder: (context, child) => Transform.translate(
-              offset: Offset(0, _scroll.translation(hideDistance)),
-              child: child,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Keeps the bar (logo, shadow) in its own layer so moving it
-                // or scrolling the body does not repaint it every frame.
-                RepaintBoundary(
-                  child: BreakifyNavbarBar(
-                    items: widget.items,
-                    desktop: desktop,
-                    menuOpen: _menuOpen && !isDrawer,
-                    onMenuPressed: _toggleMenu,
-                    logo: widget.logo,
-                    height: widget.height,
-                    logoMaxHeight: widget.logoMaxHeight,
-                    topInset: topInset,
-                    padding: widget.padding,
-                    itemSpacing: widget.itemSpacing,
-                    backgroundColor: background,
-                    foregroundColor: foreground,
-                    elevation: widget.elevation,
-                    menuIcon: widget.menuIcon,
-                    closeIcon: widget.closeIcon,
-                    animationDuration: widget.animationDuration,
-                  ),
-                ),
-                if (!desktop && !isDrawer)
-                  BreakifyNavbarDropdown(
-                    animation: _menu,
-                    items: widget.items,
-                    backgroundColor: menuBackground,
-                    foregroundColor: foreground,
-                    elevation: widget.elevation,
-                    onSelected: _select,
-                  ),
-              ],
-            ),
-          ),
-        ),
-        Positioned.fill(
-          child: !desktop && isDrawer
-              ? BreakifyNavbarDrawer(
-                  animation: _drawerAnimation,
+    return PopScope<Object?>(
+      canPop: !_menuOpen,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _menuOpen) _closeMenu();
+      },
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final horizontal =
+              position == BreakifyNavbarPosition.top ||
+              position == BreakifyNavbarPosition.bottom;
+          final sideWidth = horizontal
+              ? 0.0
+              : (!compactSide
+                    ? widget.drawerWidth
+                          .clamp(0.0, constraints.maxWidth * 0.85)
+                          .toDouble()
+                    : 160.0.clamp(0.0, constraints.maxWidth * 0.85).toDouble());
+          final edgeInset = switch (position) {
+            BreakifyNavbarPosition.top => media.padding.top,
+            BreakifyNavbarPosition.bottom => media.padding.bottom,
+            BreakifyNavbarPosition.left => media.padding.left,
+            BreakifyNavbarPosition.right => media.padding.right,
+          };
+          final materialDestinations =
+              widget.items.length >= 2 &&
+              (widget.selectedIndex != null ||
+                  widget.items.where((item) => item.selected).length == 1);
+          final bottomHeight = position == BreakifyNavbarPosition.bottom
+              ? BreakifyNavbarBar.bottomHeight(
+                  context: context,
                   items: widget.items,
-                  side: widget.drawerSide,
-                  width: widget.drawerWidth,
-                  logo: widget.logo,
-                  closeIcon: widget.closeIcon,
+                  width: constraints.maxWidth,
+                  padding: widget.padding,
+                  itemSpacing: widget.itemSpacing,
+                  minHeight: widget.height,
+                  materialDestinations: materialDestinations,
+                )
+              : widget.height;
+          final extent = horizontal
+              ? bottomHeight + edgeInset
+              : sideWidth + edgeInset;
+          final hideDistance = extent + widget.elevation * 4;
+          final staticDistance = horizontal ? extent : constraints.maxHeight;
+          final dropdownMaxHeight = (constraints.maxHeight - extent)
+              .clamp(0.0, double.infinity)
+              .toDouble();
+          final showDropdown = mobileTop && !isDrawer;
+          final showDrawer = mobileTop && isDrawer;
+
+          final bar = RepaintBoundary(
+            child: BreakifyNavbarBar(
+              items: widget.items,
+              selectedIndex: widget.selectedIndex,
+              desktop: !mobileTop,
+              menuOpen: _menuOpen && mobileTop && !isDrawer,
+              onMenuPressed: _toggleMenu,
+              onSelected: _select,
+              logo: widget.logo,
+              height: bottomHeight,
+              logoMaxHeight: widget.logoMaxHeight,
+              topInset: position == BreakifyNavbarPosition.top ? edgeInset : 0,
+              bottomInset: position == BreakifyNavbarPosition.bottom
+                  ? edgeInset
+                  : 0,
+              position: position,
+              compact: compactSide,
+              width: extent,
+              railWidth: sideWidth,
+              padding: widget.padding,
+              itemSpacing: widget.itemSpacing,
+              backgroundColor: background,
+              foregroundColor: foreground,
+              selection: widget.selection,
+              elevation: widget.elevation,
+              menuIcon: widget.menuIcon,
+              closeIcon: widget.closeIcon,
+              animationDuration: widget.animationDuration,
+            ),
+          );
+          final dropdown = showDropdown
+              ? BreakifyNavbarDropdown(
+                  animation: _menu,
+                  maxHeight: dropdownMaxHeight,
+                  items: widget.items,
+                  selectedIndex: widget.selectedIndex,
                   backgroundColor: menuBackground,
                   foregroundColor: foreground,
-                  overlayColor: widget.drawerOverlayColor,
-                  onClose: _closeMenu,
+                  selection: widget.selection,
+                  elevation: widget.elevation,
                   onSelected: _select,
                 )
-              : const SizedBox.shrink(),
-        ),
-      ],
+              : null;
+
+          return Stack(
+            children: [
+              Positioned.fill(
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: (n) => _scroll.onNotification(n, extent),
+                  child: RepaintBoundary(
+                    child: _buildBody(media, position, extent),
+                  ),
+                ),
+              ),
+              Positioned.fill(
+                child: showDropdown
+                    ? _DismissBarrier(animation: _menu, onTap: _closeMenu)
+                    : const SizedBox.shrink(),
+              ),
+              _buildPositionedNavbar(
+                position: position,
+                extent: extent,
+                hideDistance: hideDistance,
+                staticDistance: staticDistance,
+                bar: bar,
+                dropdown: dropdown,
+              ),
+              Positioned.fill(
+                child: showDrawer
+                    ? BreakifyNavbarDrawer(
+                        animation: _drawerAnimation,
+                        items: widget.items,
+                        selectedIndex: widget.selectedIndex,
+                        side: widget.drawerSide,
+                        width: widget.drawerWidth,
+                        logo: widget.logo,
+                        closeIcon: widget.closeIcon,
+                        backgroundColor: menuBackground,
+                        foregroundColor: foreground,
+                        selection: widget.selection,
+                        overlayColor: widget.drawerOverlayColor,
+                        onClose: _closeMenu,
+                        onSelected: _select,
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }
@@ -387,10 +582,7 @@ class _DismissBarrier extends StatelessWidget {
       animation: animation,
       builder: (context, _) {
         if (animation.isDismissed) return const SizedBox.shrink();
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-        );
+        return GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap);
       },
     );
   }

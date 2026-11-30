@@ -1,6 +1,6 @@
 import 'package:breakify/breakify.dart';
 import 'package:example/features/breakify_adaptative_layout/widgets/layout_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BasicAdaptativeScreen extends StatelessWidget {
   const BasicAdaptativeScreen({super.key});

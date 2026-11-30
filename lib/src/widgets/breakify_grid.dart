@@ -5,7 +5,6 @@ import 'package:breakify/src/values/breakify_resolvable.dart';
 import 'package:breakify/src/values/breakify_value.dart';
 import 'package:breakify/src/widgets/internal/breakify_equal_heigth_grid.dart';
 import 'package:breakify/src/widgets/internal/breakify_height_mode.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 /// A responsive grid that automatically adapts its layout
@@ -140,10 +139,10 @@ class BreakifyGrid extends StatelessWidget {
     this.primary,
     this.heightMode,
   }) : assert(
-          heightMode == null || scrollDirection == Axis.vertical,
-          'BreakifyGrid.heightMode currently only supports '
-          'Axis.vertical.',
-        );
+         heightMode == null || scrollDirection == Axis.vertical,
+         'BreakifyGrid.heightMode currently only supports '
+         'Axis.vertical.',
+       );
 
   @override
   Widget build(BuildContext context) {
@@ -154,13 +153,20 @@ class BreakifyGrid extends StatelessWidget {
       builder: (context, breakpoint, constraints) {
         final width = constraints.maxWidth;
 
-        final crossAxisCount =
-            columns.resolve(breakpoint, width, effectiveBreakpoints);
+        final crossAxisCount = columns.resolve(
+          breakpoint,
+          width,
+          effectiveBreakpoints,
+        );
 
-        final spacingValue =
-            spacing?.resolve(breakpoint, width, effectiveBreakpoints);
+        final spacingValue = spacing?.resolve(
+          breakpoint,
+          width,
+          effectiveBreakpoints,
+        );
 
-        final crossSpacing = crossAxisSpacing?.resolve(
+        final crossSpacing =
+            crossAxisSpacing?.resolve(
               breakpoint,
               width,
               effectiveBreakpoints,
@@ -168,11 +174,8 @@ class BreakifyGrid extends StatelessWidget {
             spacingValue ??
             0;
 
-        final mainSpacing = mainAxisSpacing?.resolve(
-              breakpoint,
-              width,
-              effectiveBreakpoints,
-            ) ??
+        final mainSpacing =
+            mainAxisSpacing?.resolve(breakpoint, width, effectiveBreakpoints) ??
             spacingValue ??
             0;
         final isUnboundedMainAxis = scrollDirection == Axis.vertical
@@ -197,7 +200,8 @@ class BreakifyGrid extends StatelessWidget {
             reverse: reverse,
             primary: primary,
             padding: padding,
-            physics: physics ??
+            physics:
+                physics ??
                 (isUnboundedMainAxis
                     ? const NeverScrollableScrollPhysics()
                     : null),
@@ -214,21 +218,23 @@ class BreakifyGrid extends StatelessWidget {
         }
 
         return BreakifyEqualHeightGridLayout(
-            columns: crossAxisCount,
-            crossSpacing: crossSpacing,
-            mainSpacing: mainSpacing,
-            padding: padding,
-            physics: physics ??
-                (isUnboundedMainAxis
-                    ? const NeverScrollableScrollPhysics()
-                    : null),
-            shrinkWrap: shrinkWrap || isUnboundedMainAxis,
-            controller: controller,
-            scrollCacheExtent: scrollCacheExtent,
-            reverse: reverse,
-            primary: primary,
-            heightMode: heightMode!,
-            children: children);
+          columns: crossAxisCount,
+          crossSpacing: crossSpacing,
+          mainSpacing: mainSpacing,
+          padding: padding,
+          physics:
+              physics ??
+              (isUnboundedMainAxis
+                  ? const NeverScrollableScrollPhysics()
+                  : null),
+          shrinkWrap: shrinkWrap || isUnboundedMainAxis,
+          controller: controller,
+          scrollCacheExtent: scrollCacheExtent,
+          reverse: reverse,
+          primary: primary,
+          heightMode: heightMode!,
+          children: children,
+        );
       },
     );
   }
